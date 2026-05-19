@@ -1,0 +1,4582 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ReiZip</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #07070b;
+      --card: rgba(15, 23, 42, 0.84);
+      --card-2: rgba(2, 6, 23, 0.55);
+      --stroke: rgba(255, 255, 255, 0.1);
+      --stroke-2: rgba(255, 255, 255, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #a855f7;
+      --accent-2: #7e22ce;
+      --accent-3: #581c87;
+      --accent-soft: #f3e8ff;
+      --accent-rgb: 168, 85, 247;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --radius: 24px;
+      --shadow: 0 28px 90px rgba(0, 0, 0, 0.42);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    html {
+      min-height: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 8% 8%, rgba(var(--accent-rgb), 0.30), transparent 31%),
+        radial-gradient(circle at 88% 4%, rgba(59, 130, 246, 0.12), transparent 30%),
+        radial-gradient(circle at 50% 118%, rgba(var(--accent-rgb), 0.14), transparent 34%),
+        var(--bg);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+      background-size: 54px 54px;
+      mask-image: linear-gradient(to bottom, black, transparent 78%);
+    }
+
+    body.low-motion *,
+    body.low-motion *::before,
+    body.low-motion *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    body.compact-ui {
+      --radius: 18px;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.32);
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+      font-size: 16px;
+    }
+
+    button {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 0;
+      outline: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+      transform: none !important;
+      filter: grayscale(0.25);
+    }
+
+    .native-picker,
+    input[type="file"] {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: min(1260px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: calc(18px + var(--safe-top)) 0 calc(18px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .sidebar,
+    .top-card,
+    .card,
+    .summary-card,
+    .settings-card,
+    .about-card {
+      border: 1px solid var(--stroke);
+      background: var(--card);
+      backdrop-filter: blur(22px);
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 18px;
+      height: calc(100vh - 36px);
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      border-radius: 28px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 8px 16px;
+    }
+
+    .logo {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 18px;
+      font-size: 24px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-3));
+      box-shadow: 0 16px 38px rgba(var(--accent-rgb), 0.26);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: -0.7px;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 12px;
+      border: 1px solid transparent;
+      border-radius: 16px;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+      font-weight: 850;
+      text-align: left;
+      transition: 0.18s ease;
+    }
+
+    .nav-btn:hover {
+      color: white;
+      background: rgba(255, 255, 255, 0.055);
+    }
+
+    .nav-btn.active {
+      color: white;
+      border-color: rgba(255, 255, 255, 0.11);
+      background: linear-gradient(135deg, var(--accent), var(--accent-3));
+      box-shadow: 0 16px 34px rgba(var(--accent-rgb), 0.2);
+    }
+
+    .nav-icon {
+      width: 31px;
+      height: 31px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.075);
+      flex: 0 0 auto;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      display: grid;
+      gap: 10px;
+    }
+
+    .mini-status {
+      padding: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      background: var(--card-2);
+    }
+
+    .mini-status strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .mini-status span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .main {
+      min-width: 0;
+      display: grid;
+      gap: 16px;
+    }
+
+    .top-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 22px;
+      border-radius: 28px;
+      overflow: hidden;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 7px 11px;
+      border: 1px solid rgba(var(--accent-rgb), 0.32);
+      border-radius: 999px;
+      color: var(--accent-soft);
+      background: rgba(var(--accent-rgb), 0.12);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--good);
+      box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.13);
+    }
+
+    .headline h2 {
+      margin: 0;
+      font-size: clamp(34px, 5.2vw, 68px);
+      line-height: 0.95;
+      letter-spacing: -3px;
+    }
+
+    .headline h2 span {
+      background: linear-gradient(135deg, white, var(--accent-soft) 48%, var(--accent));
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .headline p {
+      max-width: 730px;
+      margin: 14px 0 0;
+      color: #cbd5e1;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    .hero-metric {
+      min-width: 190px;
+      padding: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 22px;
+      background: var(--card-2);
+    }
+
+    .hero-metric span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .hero-metric strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 28px;
+      letter-spacing: -1px;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+      animation: show 0.2s ease both;
+    }
+
+    @keyframes show {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .work-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 370px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card,
+    .summary-card,
+    .settings-card,
+    .about-card {
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .card + .card {
+      margin-top: 16px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card-head h3,
+    .summary-card h3,
+    .settings-card h3,
+    .about-card h3 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: -0.45px;
+    }
+
+    .card-head p,
+    .summary-sub,
+    .settings-card > p,
+    .about-card p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .card-head-actions,
+    .drop-actions,
+    .summary-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .drop-actions {
+      justify-content: center;
+      margin-top: 18px;
+    }
+
+    .summary-actions {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .step {
+      display: inline-grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      margin-right: 6px;
+      border-radius: 12px;
+      color: white;
+      background: linear-gradient(135deg, var(--accent), var(--accent-3));
+      font-weight: 950;
+    }
+
+    .dropzone {
+      display: grid;
+      place-items: center;
+      min-height: 210px;
+      padding: 26px;
+      border: 2px dashed rgba(var(--accent-rgb), 0.36);
+      border-radius: 22px;
+      text-align: center;
+      background:
+        linear-gradient(135deg, rgba(var(--accent-rgb), 0.08), transparent),
+        var(--card-2);
+      transition: 0.18s ease;
+    }
+
+    .dropzone.dragging {
+      transform: scale(1.01);
+      border-color: rgba(var(--accent-rgb), 0.86);
+      background: rgba(var(--accent-rgb), 0.16);
+    }
+
+    .drop-icon {
+      width: 68px;
+      height: 68px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+      border-radius: 23px;
+      font-size: 30px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-3));
+    }
+
+    .dropzone h3 {
+      margin: 0;
+      font-size: 23px;
+      letter-spacing: -0.7px;
+    }
+
+    .dropzone p {
+      max-width: 500px;
+      margin: 9px auto 0;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .primary-btn,
+    .secondary-btn,
+    .quiet-btn,
+    .remove-file-btn,
+    .choice-card,
+    .theme-chip {
+      appearance: none;
+      -webkit-appearance: none;
+      outline: none;
+      font-family: inherit;
+      cursor: pointer;
+      font-weight: 950;
+      transition:
+        transform 0.16s ease,
+        box-shadow 0.16s ease,
+        background 0.16s ease,
+        border-color 0.16s ease,
+        opacity 0.16s ease;
+    }
+
+    .primary-btn,
+    .secondary-btn,
+    .quiet-btn {
+      min-height: 50px;
+      border-radius: 17px;
+      padding: 0 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      line-height: 1;
+      letter-spacing: -0.2px;
+    }
+
+    .primary-btn {
+      color: white;
+      border: 1px solid rgba(var(--accent-rgb), 0.42);
+      background:
+        radial-gradient(circle at 20% 0%, rgba(255, 255, 255, 0.28), transparent 26%),
+        linear-gradient(135deg, var(--accent), var(--accent-3));
+      box-shadow:
+        0 18px 42px rgba(var(--accent-rgb), 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.20);
+    }
+
+    .secondary-btn {
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.095), rgba(255, 255, 255, 0.045));
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.10),
+        0 12px 28px rgba(0, 0, 0, 0.14);
+    }
+
+    .quiet-btn {
+      min-height: 40px;
+      padding: 0 12px;
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.055);
+      box-shadow: none;
+    }
+
+    .primary-btn:hover,
+    .secondary-btn:hover,
+    .quiet-btn:hover,
+    .choice-card:hover,
+    .theme-chip:hover {
+      transform: translateY(-2px);
+    }
+
+    .primary-btn:active,
+    .secondary-btn:active,
+    .quiet-btn:active {
+      transform: translateY(0) scale(0.99);
+    }
+
+    .file-list {
+      display: grid;
+      gap: 9px;
+      max-height: 230px;
+      overflow: auto;
+      padding: 0;
+      margin: 12px 0 0;
+      list-style: none;
+    }
+
+    .file-item,
+    .empty-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.055);
+      border-radius: 16px;
+      background: var(--card-2);
+    }
+
+    .empty-item {
+      justify-content: center;
+      min-height: 54px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .file-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .file-badge {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 14px;
+      background: rgba(var(--accent-rgb), 0.14);
+    }
+
+    .file-name {
+      display: block;
+      max-width: 520px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 850;
+    }
+
+    .file-size {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .file-tag {
+      flex: 0 0 auto;
+      padding: 6px 9px;
+      border-radius: 999px;
+      color: #bbf7d0;
+      background: rgba(34, 197, 94, 0.12);
+      font-size: 11px;
+      font-weight: 950;
+    }
+
+    .file-tag.warn {
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.14);
+    }
+
+    .file-tag.bad {
+      color: #fecaca;
+      background: rgba(239, 68, 68, 0.14);
+    }
+
+    .file-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
+    .remove-file-btn {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      color: #fecaca;
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .remove-file-btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.18);
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .choice-card {
+      min-height: 130px;
+      padding: 22px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 22px;
+      color: var(--text);
+      background: var(--card-2);
+      text-align: left;
+    }
+
+    .choice-card.active {
+      border-color: rgba(var(--accent-rgb), 0.70);
+      background: rgba(var(--accent-rgb), 0.16);
+      box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.20);
+    }
+
+    .choice-card span {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      margin-bottom: 10px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.075);
+      font-size: 21px;
+    }
+
+    .choice-card strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .choice-card small {
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 950;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      outline: none;
+      border-radius: 14px;
+      padding: 0 12px;
+      color: white;
+      background: var(--card-2);
+    }
+
+    .field textarea {
+      min-height: 150px;
+      padding: 12px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: rgba(var(--accent-rgb), 0.72);
+      box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.11);
+    }
+
+    .path-line {
+      display: flex;
+      gap: 8px;
+    }
+
+    .path-line input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    details.advanced {
+      margin-top: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      background: rgba(2, 6, 23, 0.28);
+      overflow: hidden;
+    }
+
+    details.advanced summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px;
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 950;
+      list-style: none;
+    }
+
+    details.advanced summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .advanced-content {
+      padding: 0 14px 14px;
+    }
+
+    .summary-card {
+      position: sticky;
+      top: 18px;
+    }
+
+    .estimate {
+      display: grid;
+      gap: 10px;
+    }
+
+    .estimate-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 16px;
+      background: var(--card-2);
+    }
+
+    .estimate-row span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .estimate-row strong {
+      text-align: right;
+    }
+
+    .save-pill {
+      color: #bbf7d0;
+    }
+
+    .final-path {
+      margin-top: 10px;
+      padding: 12px;
+      border: 1px solid rgba(var(--accent-rgb), 0.17);
+      border-radius: 16px;
+      background: rgba(var(--accent-rgb), 0.09);
+    }
+
+    .final-path span {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 950;
+    }
+
+    .final-path code {
+      display: block;
+      overflow-wrap: anywhere;
+      color: #e2e8f0;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .progress-card {
+      display: none;
+      margin-top: 14px;
+      padding: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      background: var(--card-2);
+    }
+
+    .progress-card.active {
+      display: block;
+    }
+
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 9px;
+      font-size: 13px;
+    }
+
+    .track {
+      height: 12px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), var(--warn));
+      transition: width 0.16s ease;
+    }
+
+    .settings-intro {
+      margin-bottom: 16px;
+      padding: 18px;
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius);
+      background: var(--card);
+      backdrop-filter: blur(22px);
+      box-shadow: var(--shadow);
+    }
+
+    .settings-grid,
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+
+    .theme-chip {
+      min-height: 52px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 17px;
+      background: var(--swatch);
+    }
+
+    .theme-chip.active {
+      outline: 3px solid rgba(255, 255, 255, 0.72);
+      outline-offset: 3px;
+    }
+
+    .toggle-list,
+    .about-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .toggle-row,
+    .about-item {
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.035);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toggle-row span,
+    .about-item strong {
+      display: block;
+      font-weight: 850;
+    }
+
+    .toggle-row small,
+    .about-item span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      line-height: 1.35;
+      font-size: 13px;
+    }
+
+    .switch {
+      position: relative;
+      width: 50px;
+      height: 28px;
+      flex: 0 0 auto;
+    }
+
+    .switch input {
+      display: none;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: rgba(100, 116, 139, 0.5);
+      cursor: pointer;
+      transition: 0.16s ease;
+    }
+
+    .slider::after {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      top: 3px;
+      left: 3px;
+      border-radius: 999px;
+      background: white;
+      transition: 0.16s ease;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--accent);
+    }
+
+    .switch input:checked + .slider::after {
+      transform: translateX(22px);
+    }
+
+    .support-box {
+      display: grid;
+      gap: 14px;
+      padding: 18px;
+      border: 1px solid rgba(var(--accent-rgb), 0.18);
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.10), rgba(255, 255, 255, 0.03));
+    }
+
+    .pix-card {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 18px;
+      background: rgba(2, 6, 23, 0.48);
+    }
+
+    .pix-key {
+      display: block;
+      overflow-wrap: anywhere;
+      padding: 12px;
+      border-radius: 14px;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.055);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .support-message {
+      color: #cbd5e1;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .upload-file-name {
+      display: block;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.045);
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 80;
+      width: min(430px, calc(100% - 36px));
+      padding: 14px;
+      border: 1px solid var(--stroke-2);
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.96);
+      box-shadow: 0 24px 78px rgba(0, 0, 0, 0.42);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px) scale(0.98);
+      transition: 0.18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    .toast-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .toast-icon {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 14px;
+      background: rgba(var(--accent-rgb), 0.14);
+    }
+
+    .toast strong {
+      display: block;
+    }
+
+    .toast p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .toast-action {
+      display: none;
+      margin-top: 10px;
+      min-height: 38px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 13px;
+      padding: 0 12px;
+      color: white;
+      background: rgba(var(--accent-rgb), 0.22);
+      cursor: pointer;
+      font-weight: 900;
+    }
+
+    .toast-action.show {
+      display: inline-flex;
+    }
+
+    @media (max-width: 1080px) {
+      .app {
+        grid-template-columns: 1fr;
+        padding-bottom: calc(92px + var(--safe-bottom));
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 8px;
+        z-index: 10;
+        height: auto;
+        padding: 10px;
+        border-radius: 22px;
+      }
+
+      .brand,
+      .sidebar-footer {
+        display: none;
+      }
+
+      .nav {
+        grid-template-columns: repeat(9, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .nav-btn {
+        justify-content: center;
+        min-height: 54px;
+        padding: 0 8px;
+      }
+
+      .nav-btn span:last-child {
+        display: none;
+      }
+
+      .nav-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 18px;
+      }
+
+      .work-grid,
+      .settings-grid,
+      .about-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-card {
+        position: static;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        width: 100%;
+        padding: calc(8px + var(--safe-top)) 10px calc(98px + var(--safe-bottom));
+        gap: 10px;
+      }
+
+      .sidebar {
+        position: fixed;
+        left: 8px;
+        right: 8px;
+        top: auto;
+        bottom: calc(6px + var(--safe-bottom));
+        z-index: 50;
+        padding: 7px;
+        border-radius: 24px;
+        background: rgba(15, 23, 42, 0.92);
+        box-shadow: 0 20px 70px rgba(0, 0, 0, 0.55);
+      }
+
+      .nav {
+        grid-template-columns: repeat(9, minmax(0, 1fr));
+        gap: 5px;
+      }
+
+      .nav-btn {
+        min-height: 58px;
+        padding: 0 3px;
+      }
+
+      .top-card {
+        display: block;
+        padding: 16px;
+        border-radius: 22px;
+      }
+
+      .hero-metric {
+        margin-top: 14px;
+        min-width: 0;
+      }
+
+      .headline h2 {
+        font-size: clamp(34px, 10vw, 44px);
+        letter-spacing: -2px;
+        line-height: 0.98;
+      }
+
+      .card,
+      .summary-card,
+      .settings-card,
+      .about-card,
+      .settings-intro {
+        padding: 14px;
+        border-radius: 20px;
+      }
+
+      .card-head {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .card-head-actions,
+      .drop-actions,
+      .summary-actions,
+      .path-line {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        width: 100%;
+      }
+
+      .drop-actions button,
+      .summary-actions button {
+        width: 100%;
+      }
+
+      .dropzone {
+        min-height: 172px;
+        padding: 18px;
+        border-radius: 20px;
+      }
+
+      .choice-grid,
+      .form-grid,
+      .theme-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .choice-card {
+        min-height: auto;
+        display: grid;
+        grid-template-columns: 46px 1fr;
+        column-gap: 10px;
+        align-items: center;
+        padding: 12px;
+      }
+
+      .choice-card span {
+        grid-row: span 2;
+        margin: 0;
+      }
+
+      .file-name {
+        max-width: 52vw;
+      }
+
+      body:not(.has-files) #compress .card:nth-of-type(n + 2),
+      body:not(.has-files) #compress .summary-card,
+      body:not(.has-images) #images .card:nth-of-type(n + 2),
+      body:not(.has-images) #images .summary-card,
+      body:not(.has-videos) #videos .card:nth-of-type(n + 2),
+      body:not(.has-videos) #videos .summary-card {
+        display: none;
+      }
+
+      .toast {
+        left: 10px;
+        right: 10px;
+        bottom: calc(88px + var(--safe-bottom));
+        width: auto;
+      }
+    }
+  
+    /* ReiZip Visual Update V2 */
+    body.light-mode {
+      --bg: #f4f7fb;
+      --card: rgba(255, 255, 255, 0.78);
+      --card-2: rgba(255, 255, 255, 0.62);
+      --stroke: rgba(15, 23, 42, 0.10);
+      --stroke-2: rgba(15, 23, 42, 0.16);
+      --text: #0f172a;
+      --muted: #475569;
+      background:
+        radial-gradient(circle at 8% 8%, rgba(var(--accent-rgb), 0.18), transparent 31%),
+        radial-gradient(circle at 88% 4%, rgba(59, 130, 246, 0.10), transparent 30%),
+        linear-gradient(135deg, #ffffff, #eef2ff 45%, #f8fafc);
+    }
+
+    body.light-mode .sidebar,
+    body.light-mode .top-card,
+    body.light-mode .card,
+    body.light-mode .summary-card,
+    body.light-mode .settings-card,
+    body.light-mode .about-card,
+    body.light-mode .settings-intro {
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 24px 80px rgba(15, 23, 42, 0.13);
+    }
+
+    body.light-mode .field input,
+    body.light-mode .field select,
+    body.light-mode .field textarea,
+    body.light-mode .estimate-row,
+    body.light-mode .file-item,
+    body.light-mode .empty-item,
+    body.light-mode .mini-status,
+    body.light-mode .hero-metric,
+    body.light-mode .final-path,
+    body.light-mode .pix-card,
+    body.light-mode .progress-card {
+      background: rgba(255, 255, 255, 0.72);
+      color: #0f172a;
+    }
+
+    body.light-mode .headline p,
+    body.light-mode .card-head p,
+    body.light-mode .summary-sub,
+    body.light-mode .settings-card > p,
+    body.light-mode .about-card p,
+    body.light-mode .file-size,
+    body.light-mode .estimate-row span,
+    body.light-mode .field label,
+    body.light-mode .support-message,
+    body.light-mode .toggle-row small,
+    body.light-mode .about-item span {
+      color: #475569;
+    }
+
+    body.light-mode .secondary-btn {
+      color: #0f172a;
+      border-color: rgba(15, 23, 42, 0.12);
+      background: rgba(255, 255, 255, 0.64);
+    }
+
+    .glass-strong {
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.035)),
+        var(--card);
+    }
+
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(var(--accent-rgb), 0.34), transparent 34%),
+        radial-gradient(circle at 80% 20%, rgba(59, 130, 246, 0.16), transparent 30%),
+        radial-gradient(circle at 50% 115%, rgba(var(--accent-rgb), 0.18), transparent 38%),
+        rgba(5, 5, 10, 0.98);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    body.light-mode .splash-screen {
+      background:
+        radial-gradient(circle at 20% 15%, rgba(var(--accent-rgb), 0.25), transparent 34%),
+        radial-gradient(circle at 80% 20%, rgba(59, 130, 246, 0.12), transparent 30%),
+        linear-gradient(135deg, #ffffff, #eef2ff);
+    }
+
+    .splash-screen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-card {
+      width: min(620px, 100%);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 34px;
+      padding: 30px;
+      text-align: center;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(26px);
+      box-shadow: 0 34px 110px rgba(0, 0, 0, 0.46);
+    }
+
+    body.light-mode .splash-card {
+      background: rgba(255, 255, 255, 0.76);
+      box-shadow: 0 34px 110px rgba(15, 23, 42, 0.16);
+    }
+
+    .splash-card::before {
+      content: "";
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      left: 50%;
+      top: -150px;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: rgba(var(--accent-rgb), 0.28);
+      filter: blur(20px);
+    }
+
+    .splash-logo {
+      position: relative;
+      z-index: 1;
+      width: 94px;
+      height: 94px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 16px;
+      border-radius: 32px;
+      font-size: 44px;
+      background:
+        radial-gradient(circle at 30% 20%, rgba(255,255,255,0.42), transparent 30%),
+        linear-gradient(135deg, var(--accent), var(--accent-3));
+      box-shadow: 0 22px 60px rgba(var(--accent-rgb), 0.34);
+      animation: splashFloat 2.2s ease-in-out infinite;
+    }
+
+    @keyframes splashFloat {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-7px);
+      }
+    }
+
+    .splash-title {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      font-size: clamp(38px, 8vw, 72px);
+      line-height: 0.9;
+      letter-spacing: -3px;
+    }
+
+    .splash-title span {
+      background: linear-gradient(135deg, #fff, var(--accent-soft), var(--accent));
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+
+    body.light-mode .splash-title {
+      color: #0f172a;
+    }
+
+    body.light-mode .splash-title span {
+      background: linear-gradient(135deg, #0f172a, var(--accent), var(--accent-3));
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .splash-subtitle {
+      position: relative;
+      z-index: 1;
+      max-width: 450px;
+      margin: 14px auto 22px;
+      color: #cbd5e1;
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    body.light-mode .splash-subtitle {
+      color: #475569;
+    }
+
+    .splash-progress {
+      position: relative;
+      z-index: 1;
+      height: 12px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+    }
+
+    body.light-mode .splash-progress {
+      background: rgba(15, 23, 42, 0.08);
+    }
+
+    .splash-progress span {
+      display: block;
+      width: 36%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), #f59e0b);
+      animation: splashLoad 1.25s ease-in-out infinite alternate;
+    }
+
+    @keyframes splashLoad {
+      from {
+        transform: translateX(-18%);
+        width: 28%;
+      }
+      to {
+        transform: translateX(240%);
+        width: 42%;
+      }
+    }
+
+    .splash-actions {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .splash-skip {
+      min-height: 44px;
+      border-radius: 999px;
+      padding: 0 18px;
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: rgba(255, 255, 255, 0.075);
+      cursor: pointer;
+      font-weight: 900;
+    }
+
+    body.light-mode .splash-skip {
+      color: #0f172a;
+      background: rgba(255, 255, 255, 0.68);
+      border-color: rgba(15, 23, 42, 0.10);
+    }
+
+    .orb {
+      position: fixed;
+      z-index: 0;
+      width: 220px;
+      height: 220px;
+      border-radius: 999px;
+      filter: blur(14px);
+      opacity: 0.30;
+      pointer-events: none;
+      background: rgba(var(--accent-rgb), 0.38);
+      animation: orbMove 9s ease-in-out infinite;
+    }
+
+    .orb.one {
+      left: -60px;
+      top: 15%;
+    }
+
+    .orb.two {
+      right: -80px;
+      bottom: 6%;
+      animation-delay: -3s;
+      background: rgba(59, 130, 246, 0.28);
+    }
+
+    @keyframes orbMove {
+      0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      50% {
+        transform: translate3d(18px, -22px, 0) scale(1.12);
+      }
+    }
+
+    .top-card,
+    .card,
+    .summary-card,
+    .sidebar {
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.075), rgba(255,255,255,0.018)),
+        var(--card);
+    }
+
+    .dropzone {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dropzone::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      pointer-events: none;
+      background: linear-gradient(120deg, transparent, rgba(255,255,255,0.07), transparent);
+      transform: translateX(-100%);
+      animation: shine 5.5s ease-in-out infinite;
+    }
+
+    @keyframes shine {
+      0%, 70% {
+        transform: translateX(-100%);
+      }
+      100% {
+        transform: translateX(100%);
+      }
+    }
+
+    .welcome-mini {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .welcome-tip {
+      padding: 12px;
+      border: 1px solid rgba(var(--accent-rgb), 0.18);
+      border-radius: 16px;
+      color: var(--muted);
+      background: rgba(var(--accent-rgb), 0.08);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .theme-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    @media (max-width: 760px) {
+      .splash-card {
+        padding: 22px;
+        border-radius: 26px;
+      }
+
+      .splash-logo {
+        width: 76px;
+        height: 76px;
+        border-radius: 26px;
+        font-size: 36px;
+      }
+
+      .splash-subtitle {
+        font-size: 13px;
+      }
+
+      .orb {
+        display: none;
+      }
+    }
+
+  
+    /* ReiZip Performance Guard V1 */
+    body.processing .orb,
+    body.processing .dropzone::after,
+    body.processing .splash-logo,
+    body.processing .splash-progress span {
+      animation-play-state: paused !important;
+    }
+
+    body.processing .orb {
+      opacity: 0.10;
+    }
+
+    body.processing .top-card,
+    body.processing .card,
+    body.processing .summary-card,
+    body.processing .sidebar {
+      backdrop-filter: blur(12px);
+    }
+
+    .processing-lock {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      z-index: 120;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      max-width: min(520px, calc(100% - 28px));
+      padding: 12px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      color: var(--text);
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
+      transform: translateX(-50%);
+    }
+
+    body.light-mode .processing-lock {
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 24px 70px rgba(15, 23, 42, 0.18);
+    }
+
+    body.processing .processing-lock {
+      display: flex;
+    }
+
+    .processing-spinner {
+      width: 22px;
+      height: 22px;
+      border: 3px solid rgba(255, 255, 255, 0.18);
+      border-top-color: var(--accent);
+      border-radius: 999px;
+      animation: processingSpin 0.85s linear infinite;
+      flex: 0 0 auto;
+    }
+
+    @keyframes processingSpin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .processing-lock strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .processing-lock span {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .mobile-warning {
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px solid rgba(245, 158, 11, 0.20);
+      border-radius: 16px;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.08);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 760px) {
+      .processing-lock {
+        bottom: calc(92px + var(--safe-bottom));
+      }
+    }
+
+  
+    /* ReiZip Logo Guard Mobile */
+    .logo,
+    .splash-logo {
+      color: #ffffff !important;
+      text-shadow: 0 8px 24px rgba(0, 0, 0, 0.30);
+      position: relative;
+      isolation: isolate;
+    }
+
+    .logo::after,
+    .splash-logo::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: inherit;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      pointer-events: none;
+    }
+
+    @media (max-width: 760px) {
+      .splash-logo {
+        display: grid !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+      }
+    }
+
+  
+    /* ReiZip Updates Screen V1 */
+    .update-hero {
+      position: relative;
+      overflow: hidden;
+      padding: 18px;
+      border: 1px solid rgba(var(--accent-rgb), 0.18);
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 14% 10%, rgba(var(--accent-rgb), 0.18), transparent 34%),
+        linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.025));
+    }
+
+    .update-hero::after {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      right: -90px;
+      top: -90px;
+      border-radius: 999px;
+      background: rgba(var(--accent-rgb), 0.20);
+      filter: blur(18px);
+      pointer-events: none;
+    }
+
+    .update-version-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 0 12px;
+      border: 1px solid rgba(var(--accent-rgb), 0.28);
+      border-radius: 999px;
+      color: var(--accent-soft);
+      background: rgba(var(--accent-rgb), 0.12);
+      font-size: 12px;
+      font-weight: 950;
+    }
+
+    .update-hero h3 {
+      position: relative;
+      z-index: 1;
+      margin: 14px 0 8px;
+      font-size: clamp(25px, 4vw, 40px);
+      line-height: 1;
+      letter-spacing: -1.4px;
+    }
+
+    .update-hero p {
+      position: relative;
+      z-index: 1;
+      max-width: 660px;
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.62;
+      font-size: 14px;
+    }
+
+    .update-status-card {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px;
+      background: rgba(2, 6, 23, 0.32);
+    }
+
+    body.light-mode .update-status-card {
+      background: rgba(255, 255, 255, 0.66);
+    }
+
+    .update-status-line {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .update-status-icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 15px;
+      background: rgba(var(--accent-rgb), 0.14);
+      font-size: 20px;
+    }
+
+    .update-status-line strong {
+      display: block;
+      font-size: 15px;
+    }
+
+    .update-status-line span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .update-progress {
+      display: none;
+      height: 10px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+    }
+
+    .update-progress.active {
+      display: block;
+    }
+
+    .update-progress span {
+      display: block;
+      height: 100%;
+      width: 35%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), #f59e0b);
+      animation: updatePulse 1.1s ease-in-out infinite alternate;
+    }
+
+    @keyframes updatePulse {
+      from {
+        transform: translateX(-30%);
+      }
+      to {
+        transform: translateX(220%);
+      }
+    }
+
+    .update-info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .update-info-item {
+      padding: 12px;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px;
+      background: rgba(255,255,255,0.035);
+    }
+
+    .update-info-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+      margin-bottom: 5px;
+    }
+
+    .update-info-item strong,
+    .update-info-item code {
+      display: block;
+      overflow-wrap: anywhere;
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.42;
+    }
+
+    .update-note {
+      margin-top: 14px;
+      padding: 12px;
+      border: 1px solid rgba(245, 158, 11, 0.20);
+      border-radius: 16px;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.08);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    body.light-mode .update-note {
+      color: #92400e;
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    @media (max-width: 760px) {
+      .update-info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .update-status-line {
+        align-items: flex-start;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="orb one"></div>
+  <div class="orb two"></div>
+
+  <div class="splash-screen" id="splashScreen">
+    <div class="splash-card">
+      <div class="splash-logo">📦</div>
+      <h1 class="splash-title">Rei<span>Zip</span></h1>
+      <p class="splash-subtitle">
+        Compacte arquivos, converta imagens e reduza vídeos com uma interface moderna, leve e feita para PC e celular.
+      </p>
+      <div class="splash-progress"><span></span></div>
+      <div class="splash-actions">
+        <button class="splash-skip" id="skipSplashBtn" type="button">Entrar agora</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">📦</div>
+        <div>
+          <h1>ReiZip</h1>
+          <p>Compactador moderno</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" type="button" data-tab="compress">
+          <span class="nav-icon">🗜️</span>
+          <span>Compactar</span>
+        </button>
+        <button class="nav-btn" type="button" data-tab="extract">
+          <span class="nav-icon">📂</span>
+          <span>Extrair</span>
+        </button>
+        <button class="nav-btn" type="button" data-tab="images">
+          <span class="nav-icon">🖼️</span>
+          <span>Imagens</span>
+        </button>
+        <button class="nav-btn" type="button" data-tab="videos">
+          <span class="nav-icon">🎬</span>
+          <span>Vídeos</span>
+        </button>
+        <button class="nav-btn" type="button" data-tab="feedback">
+          <span class="nav-icon">💬</span>
+          <span>Feedback</span>
+        </button>
+        <button class="nav-btn" type="button" data-tab="support">
+          <span class="nav-icon">💖</span>
+          <span>Apoiar</span>
+        </button>
+        <button class="nav-btn" type="button" data-tab="updates">
+          <span class="nav-icon">⬆️</span>
+          <span>Atualizações</span>
+        </button>
+        <button class="nav-btn" type="button" data-tab="settings">
+          <span class="nav-icon">⚙️</span>
+          <span>Config</span>
+        </button>
+        <button class="nav-btn" type="button" data-tab="about">
+          <span class="nav-icon">ℹ️</span>
+          <span>Sobre</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="mini-status">
+          <strong>ReiZip 1.0</strong>
+          <span>Compactação, imagens e vídeos em um app só.</span>
+        </div>
+        <div class="mini-status">
+          <strong id="sideFiles">0 arquivos</strong>
+          <span id="sideSize">0 B na fila</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="top-card">
+        <div class="headline">
+          <div class="pill" id="pagePill">
+            <span class="dot"></span>
+            fluxo simples em 3 passos
+          </div>
+          <h2 id="pageTitle">Compactar ficou <span>limpo.</span></h2>
+          <p id="pageSubtitle">Escolha arquivos ou pastas, defina o objetivo e salve no local desejado.</p>
+        </div>
+
+        <div class="hero-metric">
+          <span id="heroMetricLabel">Estimativa atual</span>
+          <strong id="heroEstimate">0 B</strong>
+        </div>
+      </header>
+
+      <section class="section active" id="compress">
+        <div class="work-grid">
+          <div>
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3><span class="step">1</span>Arquivos</h3>
+                  <p>Adicione arquivos ou uma pasta inteira para compactar.</p>
+                </div>
+                <div class="card-head-actions">
+                  <button class="quiet-btn" id="removeDuplicatesBtn" type="button">Remover duplicados</button>
+                  <button class="quiet-btn" id="clearBtn" type="button">Limpar fila</button>
+                </div>
+              </div>
+
+              <div class="dropzone" id="dropzone">
+                <div>
+                  <div class="drop-icon">⬇️</div>
+                  <h3>Escolha o que deseja compactar</h3>
+                  <p>Use os botões abaixo para selecionar arquivos ou pastas.</p>
+                  <input class="native-picker" id="fileInput" type="file" multiple />
+                  <input class="native-picker" id="folderInput" type="file" webkitdirectory directory multiple />
+                  <div class="drop-actions">
+                    <button class="primary-btn" id="selectFilesBtn" type="button">Escolher arquivos</button>
+                    <button class="secondary-btn" id="selectFolderBtn" type="button">Escolher pasta</button>
+                  </div>
+                </div>
+              </div>
+
+              <ul class="file-list" id="fileList">
+                <li class="empty-item">Nenhum arquivo na fila ainda.</li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3><span class="step">2</span>Objetivo</h3>
+                  <p>Escolha o modo ideal para o arquivo final.</p>
+                </div>
+              </div>
+
+              <div class="choice-grid">
+                <button class="choice-card active" type="button" data-preset="fast">
+                  <span>⚡</span>
+                  <strong>Rápido</strong>
+                  <small>Menos espera.</small>
+                </button>
+                <button class="choice-card" type="button" data-preset="send">
+                  <span>💬</span>
+                  <strong>Enviar</strong>
+                  <small>Bom para WhatsApp e e-mail.</small>
+                </button>
+                <button class="choice-card" type="button" data-preset="backup">
+                  <span>🛡️</span>
+                  <strong>Backup</strong>
+                  <small>Nome com data.</small>
+                </button>
+                <button class="choice-card" type="button" data-preset="max">
+                  <span>🧊</span>
+                  <strong>Máximo</strong>
+                  <small>Tenta reduzir mais.</small>
+                </button>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3><span class="step">3</span>Destino</h3>
+                  <p>Defina o nome e a pasta de saída.</p>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="field full">
+                  <label for="fileNameInput">Nome final</label>
+                  <input id="fileNameInput" value="meu_arquivo_reizip.zip" />
+                </div>
+
+                <div class="field full">
+                  <label for="destinationInput">Pasta</label>
+                  <div class="path-line">
+                    <input id="destinationInput" value="%USERPROFILE%/Downloads/ReiZip" />
+                    <button class="secondary-btn" id="downloadsBtn" type="button">Downloads</button>
+                  </div>
+                </div>
+              </div>
+
+              <details class="advanced">
+                <summary>Opções avançadas <span>⌄</span></summary>
+                <div class="advanced-content">
+                  <div class="form-grid">
+                    <div class="field">
+                      <label for="formatSelect">Formato</label>
+                      <select id="formatSelect">
+                        <option value="zip">ZIP</option>
+                        <option value="tar">TAR</option>
+                        <option value="tar.gz">TAR.GZ</option>
+                        <option value="tar.xz">TAR.XZ</option>
+                        <option value="tar.bz2">TAR.BZ2</option>
+                        <option value="gz">GZ</option>
+                        <option value="xz">XZ</option>
+                        <option value="bz2">BZ2</option>
+                      </select>
+                    </div>
+
+                    <div class="field">
+                      <label for="levelSelect">Nível</label>
+                      <select id="levelSelect">
+                        <option value="1">Rápido</option>
+                        <option value="5" selected>Normal</option>
+                        <option value="9">Máximo</option>
+                      </select>
+                    </div>
+
+                    <div class="field">
+                      <label for="structureSelect">Pastas</label>
+                      <select id="structureSelect">
+                        <option value="keep" selected>Manter estrutura</option>
+                        <option value="flat">Juntar tudo</option>
+                      </select>
+                    </div>
+
+                    <div class="field">
+                      <label for="conflictSelect">Se já existir</label>
+                      <select id="conflictSelect">
+                        <option value="rename" selected>Renomear</option>
+                        <option value="ask">Perguntar</option>
+                        <option value="overwrite">Substituir</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </details>
+            </article>
+          </div>
+
+          <aside class="summary-card">
+            <h3>Resumo</h3>
+            <p class="summary-sub">Confira antes de criar.</p>
+
+            <div class="estimate">
+              <div class="estimate-row"><span>Arquivos</span><strong id="summaryFiles">0</strong></div>
+              <div class="estimate-row"><span>Original</span><strong id="summaryOriginal">0 B</strong></div>
+              <div class="estimate-row"><span>Estimado</span><strong id="summaryEstimated">0 B</strong></div>
+              <div class="estimate-row"><span>Economia</span><strong class="save-pill" id="summarySaving">0%</strong></div>
+              <div class="estimate-row"><span>Formato</span><strong id="summaryFormat">ZIP</strong></div>
+              <div class="estimate-row"><span>Status</span><strong id="summaryStatus">Aguardando</strong></div>
+            </div>
+
+            <div class="final-path">
+              <span>Arquivo final</span>
+              <code id="summaryPath"></code>
+            </div>
+
+
+            <div class="welcome-mini">
+              <div class="welcome-tip">
+                Dica: para arquivos já comprimidos, como vídeos MP4 e imagens JPG, a economia pode ser pequena. Para vídeo, use a aba Vídeos.
+              </div>
+            </div>
+
+            <div class="progress-card" id="progressCard">
+              <div class="progress-head">
+                <strong id="progressText">Preparando...</strong>
+                <span id="progressPercent">0%</span>
+              </div>
+              <div class="track"><div class="fill" id="progressFill"></div></div>
+            </div>
+
+            <div class="summary-actions">
+              <button class="primary-btn" id="compressBtn" type="button">Compactar agora</button>
+              <button class="secondary-btn" id="previewBtn" type="button">Ver prévia</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section" id="extract">
+        <div class="work-grid">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h3>Extrair arquivo</h3>
+                <p>Selecione um arquivo compactado para extrair.</p>
+              </div>
+            </div>
+
+            <div class="dropzone" id="extractDropzone">
+              <div>
+                <div class="drop-icon">📂</div>
+                <h3>Selecione um compactado</h3>
+                <p>ZIP, TAR, TAR.GZ, TAR.XZ, TAR.BZ2, GZ, XZ e BZ2.</p>
+                <input class="native-picker" id="zipInput" type="file" accept=".zip,.tar,.gz,.tgz,.tar.gz,.xz,.txz,.tar.xz,.bz2,.tbz,.tar.bz2" />
+                <button class="primary-btn" id="selectZipBtn" type="button">Escolher arquivo</button>
+              </div>
+            </div>
+
+            <ul class="file-list" id="zipList">
+              <li class="empty-item">Nenhum arquivo compactado selecionado.</li>
+            </ul>
+          </article>
+
+          <aside class="summary-card">
+            <h3>Destino da extração</h3>
+            <p class="summary-sub">Escolha onde os arquivos serão extraídos.</p>
+
+            <div class="field">
+              <label for="extractDestinationInput">Pasta</label>
+              <input id="extractDestinationInput" value="%USERPROFILE%/Downloads/ReiZip Extraido" />
+            </div>
+
+            <div class="summary-actions">
+              <button class="primary-btn" id="extractBtn" type="button">Extrair agora</button>
+              <button class="secondary-btn" id="extractDownloadsBtn" type="button">Usar Downloads</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section" id="images">
+        <div class="work-grid">
+          <div>
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3><span class="step">1</span>Imagens</h3>
+                  <p>Adicione fotos para converter.</p>
+                </div>
+                <div class="card-head-actions">
+                  <button class="quiet-btn" id="clearImagesBtn" type="button">Limpar lista</button>
+                </div>
+              </div>
+
+              <div class="dropzone" id="imageDropzone">
+                <div>
+                  <div class="drop-icon">🖼️</div>
+                  <h3>Escolha fotos para converter</h3>
+                  <p>PNG, JPG, WEBP, GIF, BMP, TIFF, ICO e outros.</p>
+                  <input class="native-picker" id="imageInput" type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp,.tif,.tiff,.ico,.tga,.qoi,.pnm,.ppm,.pgm,.pbm,.pam,.hdr" multiple />
+                  <button class="primary-btn" id="selectImagesBtn" type="button">Escolher imagens</button>
+                </div>
+              </div>
+
+              <ul class="file-list" id="imageList">
+                <li class="empty-item">Nenhuma imagem selecionada.</li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3><span class="step">2</span>Conversão</h3>
+                  <p>Escolha formato, qualidade e tamanho.</p>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label for="imageFormatSelect">Formato</label>
+                  <select id="imageFormatSelect">
+                    <option value="jpg">JPG</option>
+                    <option value="png">PNG</option>
+                    <option value="webp">WEBP</option>
+                    <option value="gif">GIF</option>
+                    <option value="bmp">BMP</option>
+                    <option value="tiff">TIFF</option>
+                    <option value="ico">ICO</option>
+                    <option value="tga">TGA</option>
+                    <option value="qoi">QOI</option>
+                    <option value="pnm">PNM</option>
+                    <option value="hdr">HDR</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="imageQualitySelect">Qualidade</label>
+                  <select id="imageQualitySelect">
+                    <option value="60">Leve</option>
+                    <option value="82" selected>Equilibrada</option>
+                    <option value="95">Alta</option>
+                    <option value="100">Máxima</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="imageResizeSelect">Redimensionar</label>
+                  <select id="imageResizeSelect">
+                    <option value="none" selected>Manter</option>
+                    <option value="max-width">Limitar largura</option>
+                    <option value="max-height">Limitar altura</option>
+                    <option value="square">Quadrado</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="imageMaxSizeInput">Limite px</label>
+                  <input id="imageMaxSizeInput" type="number" min="64" max="12000" value="1920" />
+                </div>
+
+                <div class="field full">
+                  <label for="imageDestinationInput">Pasta</label>
+                  <div class="path-line">
+                    <input id="imageDestinationInput" value="%USERPROFILE%/Downloads/ReiZip Imagens" />
+                    <button class="secondary-btn" id="imageDownloadsBtn" type="button">Downloads</button>
+                  </div>
+                </div>
+              </div>
+
+              <details class="advanced">
+                <summary>Opções avançadas <span>⌄</span></summary>
+                <div class="advanced-content">
+                  <div class="toggle-list">
+                    <label class="toggle-row">
+                      <div>
+                        <span>Manter transparência</span>
+                        <small>Quando o formato permitir.</small>
+                      </div>
+                      <span class="switch"><input id="keepTransparencyToggle" type="checkbox" checked /><span class="slider"></span></span>
+                    </label>
+
+                    <label class="toggle-row">
+                      <div>
+                        <span>Preservar metadados</span>
+                        <small>Quando possível.</small>
+                      </div>
+                      <span class="switch"><input id="keepMetadataToggle" type="checkbox" checked /><span class="slider"></span></span>
+                    </label>
+
+                    <label class="toggle-row">
+                      <div>
+                        <span>Não sobrescrever</span>
+                        <small>Renomeia automaticamente.</small>
+                      </div>
+                      <span class="switch"><input id="imageAvoidOverwriteToggle" type="checkbox" checked /><span class="slider"></span></span>
+                    </label>
+                  </div>
+                </div>
+              </details>
+            </article>
+          </div>
+
+          <aside class="summary-card">
+            <h3>Resumo da conversão</h3>
+            <p class="summary-sub">Confira antes de converter.</p>
+
+            <div class="estimate">
+              <div class="estimate-row"><span>Imagens</span><strong id="imageSummaryCount">0</strong></div>
+              <div class="estimate-row"><span>Entrada</span><strong id="imageSummarySize">0 B</strong></div>
+              <div class="estimate-row"><span>Saída</span><strong id="imageSummaryFormat">JPG</strong></div>
+              <div class="estimate-row"><span>Status</span><strong id="imageSummaryStatus">Aguardando</strong></div>
+            </div>
+
+            <div class="final-path">
+              <span>Pasta final</span>
+              <code id="imageSummaryPath"></code>
+            </div>
+
+            <div class="progress-card" id="imageProgressCard">
+              <div class="progress-head">
+                <strong id="imageProgressText">Preparando...</strong>
+                <span id="imageProgressPercent">0%</span>
+              </div>
+              <div class="track"><div class="fill" id="imageProgressFill"></div></div>
+            </div>
+
+            <div class="summary-actions">
+              <button class="primary-btn" id="convertImagesBtn" type="button">Converter imagens</button>
+              <button class="secondary-btn" id="imagePreviewBtn" type="button">Ver prévia</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section" id="videos">
+        <div class="work-grid">
+          <div>
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3><span class="step">1</span>Vídeos</h3>
+                  <p>Adicione vídeos para reduzir, converter ou extrair áudio.</p>
+                </div>
+                <div class="card-head-actions">
+                  <button class="quiet-btn" id="clearVideosBtn" type="button">Limpar lista</button>
+                </div>
+              </div>
+
+              <div class="dropzone" id="videoDropzone">
+                <div>
+                  <div class="drop-icon">🎬</div>
+                  <h3>Escolha vídeos para otimizar</h3>
+                  <p>MP4, MKV, MOV, AVI, WEBM, FLV, WMV, M4V, TS, 3GP, OGV e MPG.</p>
+                  <input class="native-picker" id="videoInput" type="file" accept="video/*,.mp4,.mkv,.mov,.avi,.webm,.flv,.wmv,.m4v,.ts,.mts,.m2ts,.3gp,.ogv,.mpeg,.mpg" multiple />
+                  <button class="primary-btn" id="selectVideosBtn" type="button">Escolher vídeos</button>
+                </div>
+              </div>
+
+              <ul class="file-list" id="videoList">
+                <li class="empty-item">Nenhum vídeo selecionado.</li>
+              </ul>
+
+              <div class="mobile-warning">
+                Vídeos grandes no celular podem travar se forem importados direto. No PC, prefira o botão “Escolher vídeos”, pois ele usa o caminho do arquivo sem carregar tudo na memória.
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3><span class="step">2</span>Saída</h3>
+                  <p>Escolha o alvo de tamanho e qualidade.</p>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label for="videoFormatSelect">Formato</label>
+                  <select id="videoFormatSelect">
+                    <option value="mp4" selected>MP4</option>
+                    <option value="webm">WEBM</option>
+                    <option value="mkv">MKV</option>
+                    <option value="mov">MOV</option>
+                    <option value="avi">AVI</option>
+                    <option value="gif">GIF</option>
+                    <option value="mp3">MP3</option>
+                    <option value="m4a">M4A</option>
+                    <option value="wav">WAV</option>
+                    <option value="ogg">OGG</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="videoPresetSelect">Preset</label>
+                  <select id="videoPresetSelect">
+                    <option value="discord">Discord — até 10 MB</option>
+                    <option value="discord-basic">Discord Nitro Basic — até 50 MB</option>
+                    <option value="discord-nitro">Discord Nitro — até 500 MB</option>
+                    <option value="whatsapp">WhatsApp</option>
+                    <option value="balanced" selected>Qualidade boa</option>
+                    <option value="small">Máxima redução</option>
+                    <option value="high">Alta qualidade</option>
+                    <option value="audio">Extrair áudio</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="videoTargetSizeInput">Tamanho alvo MB</label>
+                  <div class="path-line">
+                    <input id="videoTargetSizeInput" type="number" min="1" max="500" value="10" />
+                    <button class="secondary-btn" id="applyDiscordTargetBtn" type="button">Discord</button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="videoResolutionSelect">Resolução</label>
+                  <select id="videoResolutionSelect">
+                    <option value="original" selected>Original</option>
+                    <option value="1080">1080p</option>
+                    <option value="720">720p</option>
+                    <option value="480">480p</option>
+                    <option value="360">360p</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="videoCrfSelect">Compressão</label>
+                  <select id="videoCrfSelect">
+                    <option value="20">Alta qualidade</option>
+                    <option value="24" selected>Equilibrada</option>
+                    <option value="28">Arquivo menor</option>
+                    <option value="32">Muito pequeno</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="videoAudioSelect">Áudio</label>
+                  <select id="videoAudioSelect">
+                    <option value="copy">Manter</option>
+                    <option value="160k" selected>160 kbps</option>
+                    <option value="128k">128 kbps</option>
+                    <option value="96k">96 kbps</option>
+                    <option value="none">Remover</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="videoSpeedSelect">Velocidade</label>
+                  <select id="videoSpeedSelect">
+                    <option value="ultrafast">Muito rápido</option>
+                    <option value="fast" selected>Rápido</option>
+                    <option value="medium">Normal</option>
+                    <option value="slow">Melhor compressão</option>
+                  </select>
+                </div>
+
+                <div class="field full">
+                  <label for="videoDestinationInput">Pasta</label>
+                  <div class="path-line">
+                    <input id="videoDestinationInput" value="%USERPROFILE%/Downloads/ReiZip Videos" />
+                    <button class="secondary-btn" id="videoDownloadsBtn" type="button">Downloads</button>
+                  </div>
+                </div>
+              </div>
+
+              <details class="advanced">
+                <summary>Opções avançadas <span>⌄</span></summary>
+                <div class="advanced-content">
+                  <div class="toggle-list">
+                    <label class="toggle-row">
+                      <div>
+                        <span>Não sobrescrever</span>
+                        <small>Renomeia automaticamente.</small>
+                      </div>
+                      <span class="switch"><input id="videoAvoidOverwriteToggle" type="checkbox" checked /><span class="slider"></span></span>
+                    </label>
+
+                    <label class="toggle-row">
+                      <div>
+                        <span>Otimizar MP4 para internet</span>
+                        <small>Ativa fast start.</small>
+                      </div>
+                      <span class="switch"><input id="videoFastStartToggle" type="checkbox" checked /><span class="slider"></span></span>
+                    </label>
+                  </div>
+                </div>
+              </details>
+            </article>
+          </div>
+
+          <aside class="summary-card">
+            <h3>Resumo do vídeo</h3>
+            <p class="summary-sub">Estimativa antes de processar.</p>
+
+            <div class="estimate">
+              <div class="estimate-row"><span>Vídeos</span><strong id="videoSummaryCount">0</strong></div>
+              <div class="estimate-row"><span>Entrada</span><strong id="videoSummarySize">0 B</strong></div>
+              <div class="estimate-row"><span>Saída</span><strong id="videoSummaryFormat">MP4</strong></div>
+              <div class="estimate-row"><span>Estimativa</span><strong id="videoSummaryEstimated">0 B</strong></div>
+              <div class="estimate-row"><span>Limite alvo</span><strong id="videoSummaryTarget">10 MB</strong></div>
+              <div class="estimate-row"><span>Status</span><strong id="videoSummaryStatus">Aguardando</strong></div>
+            </div>
+
+            <div class="final-path">
+              <span>Pasta final</span>
+              <code id="videoSummaryPath"></code>
+            </div>
+
+            <div class="progress-card" id="videoProgressCard">
+              <div class="progress-head">
+                <strong id="videoProgressText">Preparando...</strong>
+                <span id="videoProgressPercent">0%</span>
+              </div>
+              <div class="track"><div class="fill" id="videoProgressFill"></div></div>
+            </div>
+
+            <div class="summary-actions">
+              <button class="primary-btn" id="convertVideosBtn" type="button">Processar vídeos</button>
+              <button class="secondary-btn" id="videoPreviewBtn" type="button">Ver prévia</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section" id="feedback">
+        <div class="work-grid">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h3>Reportar bug ou enviar sugestão</h3>
+                <p>Conte o que aconteceu ou envie uma ideia para melhorar o ReiZip.</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="feedbackTypeSelect">Tipo</label>
+                <select id="feedbackTypeSelect">
+                  <option value="Bug">Bug / Erro</option>
+                  <option value="Sugestão">Sugestão</option>
+                  <option value="Melhoria">Melhoria</option>
+                  <option value="Dúvida">Dúvida</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="feedbackEmailInput">Seu e-mail ou contato</label>
+                <input id="feedbackEmailInput" placeholder="Opcional" />
+              </div>
+
+              <div class="field full">
+                <label for="feedbackTitleInput">Título</label>
+                <input id="feedbackTitleInput" placeholder="Exemplo: erro ao converter vídeo" />
+              </div>
+
+              <div class="field full">
+                <label for="feedbackMessageInput">Mensagem</label>
+                <textarea id="feedbackMessageInput" rows="8" placeholder="Descreva o que aconteceu."></textarea>
+              </div>
+
+              <div class="field full">
+                <label for="feedbackImageInput">Foto ou print</label>
+                <input class="native-picker" id="feedbackImageInput" type="file" accept="image/*" />
+                <button class="secondary-btn" id="selectFeedbackImageBtn" type="button">Escolher foto ou print</button>
+                <span class="upload-file-name" id="feedbackImageName">Nenhum arquivo escolhido</span>
+              </div>
+            </div>
+
+            <div class="summary-actions">
+              <button class="primary-btn" id="sendFeedbackBtn" type="button">Enviar por e-mail</button>
+              <button class="secondary-btn" id="clearFeedbackBtn" type="button">Limpar</button>
+            </div>
+          </article>
+
+          <aside class="summary-card">
+            <h3>Contato oficial</h3>
+            <p class="summary-sub">As mensagens serão direcionadas para o criador do ReiZip.</p>
+
+            <div class="about-list">
+              <div class="about-item">
+                <strong>Criador</strong>
+                <span>Rogério Martins Tosta dos Anjos</span>
+              </div>
+              <div class="about-item">
+                <strong>E-mail</strong>
+                <span>reizip5@gmail.com</span>
+              </div>
+              <div class="about-item">
+                <strong>Importante</strong>
+                <span>O botão abre o app de e-mail. Se escolher uma foto, anexe manualmente.</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section" id="support">
+        <div class="work-grid">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h3>Apoiar o ReiZip</h3>
+                <p>Se o aplicativo te ajudou, você pode apoiar o desenvolvimento com qualquer valor via Pix.</p>
+              </div>
+            </div>
+
+            <div class="support-box">
+              <div class="support-message">
+                O ReiZip é criado por <strong>Rogério Martins Tosta dos Anjos</strong>. Seu apoio ajuda a manter o app evoluindo com novas funções, correções e melhorias para PC e celular.
+              </div>
+
+              <div class="pix-card">
+                <strong>Chave Pix</strong>
+                <code class="pix-key" id="pixKeyText">90aa921e-ffb5-49fd-9d09-0b45105f92ea</code>
+                <button class="primary-btn" id="copyPixBtn" type="button">Copiar chave Pix</button>
+              </div>
+
+              <div class="support-message">
+                Banco: <strong>Banco do Brasil</strong><br />
+                Obrigado por apoiar o ReiZip 💖
+              </div>
+            </div>
+          </article>
+
+          <aside class="summary-card">
+            <h3>Obrigado pelo apoio</h3>
+            <p class="summary-sub">Esta tela é apenas para mostrar sua chave Pix e pedir apoio de forma simples, sem confirmação automática.</p>
+
+            <div class="estimate">
+              <div class="estimate-row"><span>Banco</span><strong>Banco do Brasil</strong></div>
+              <div class="estimate-row"><span>Tipo</span><strong>Chave Pix</strong></div>
+              <div class="estimate-row"><span>Status</span><strong id="pixCopyStatus">Aguardando cópia</strong></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+
+      <section class="section" id="updates">
+        <div class="work-grid">
+          <div>
+            <article class="card">
+              <div class="update-hero">
+                <span class="update-version-badge">Versão atual: <strong id="currentVersionText">0.1.0</strong></span>
+                <h3>Atualizações do ReiZip</h3>
+                <p>
+                  Verifique se existe uma versão nova disponível. Nesta primeira fase, o ReiZip avisa e abre o local de download.
+                  A atualização automática completa pode ser adicionada no futuro.
+                </p>
+              </div>
+
+              <div class="update-status-card">
+                <div class="update-status-line">
+                  <div class="update-status-icon" id="updateStatusIcon">✅</div>
+                  <div>
+                    <strong id="updateStatusTitle">Tudo pronto</strong>
+                    <span id="updateStatusText">Clique em “Verificar atualização” para procurar uma versão nova.</span>
+                  </div>
+                </div>
+                <div class="update-progress" id="updateProgress"><span></span></div>
+              </div>
+
+              <div class="update-info-grid">
+                <div class="update-info-item">
+                  <span>Versão instalada</span>
+                  <strong id="installedVersionInfo">0.1.0</strong>
+                </div>
+                <div class="update-info-item">
+                  <span>Última verificação</span>
+                  <strong id="lastUpdateCheckInfo">Nunca</strong>
+                </div>
+                <div class="update-info-item">
+                  <span>Versão disponível</span>
+                  <strong id="availableVersionInfo">Não verificada</strong>
+                </div>
+                <div class="update-info-item">
+                  <span>Link de download</span>
+                  <code id="downloadUrlInfo">Configure depois no código</code>
+                </div>
+              </div>
+
+              <div class="update-note">
+                Por enquanto, este sistema é manual: o app verifica uma configuração simples e abre o link de download.
+                Para atualização automática real no Windows, depois podemos configurar o plugin oficial de updater do Tauri.
+              </div>
+
+              <div class="summary-actions">
+                <button class="primary-btn" id="checkUpdateBtn" type="button">Verificar atualização</button>
+                <button class="secondary-btn" id="downloadUpdateBtn" type="button" disabled>Baixar nova versão</button>
+              </div>
+            </article>
+          </div>
+
+          <aside class="summary-card">
+            <h3>Status da versão</h3>
+            <p class="summary-sub">Resumo rápido sobre atualização.</p>
+
+            <div class="estimate">
+              <div class="estimate-row">
+                <span>Atual</span>
+                <strong id="updateSideCurrent">0.1.0</strong>
+              </div>
+              <div class="estimate-row">
+                <span>Disponível</span>
+                <strong id="updateSideAvailable">—</strong>
+              </div>
+              <div class="estimate-row">
+                <span>Situação</span>
+                <strong id="updateSideStatus">Não verificado</strong>
+              </div>
+            </div>
+
+            <div class="final-path">
+              <span>Como publicar updates</span>
+              <code>Coloque a versão nova em um link fixo e atualize UPDATE_MANIFEST_URL no index.html.</code>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+
+      <section class="section" id="settings">
+        <div class="settings-intro">
+          <h3>Configurações</h3>
+          <p>Ajuste visual, comportamento padrão e segurança.</p>
+        </div>
+
+        <div class="settings-grid">
+          <article class="settings-card">
+            <h3>Aparência</h3>
+            <p>Escolha a cor principal.</p>
+
+            <div class="theme-grid">
+              <button class="theme-chip" type="button" data-theme="red" title="Vermelho" style="--swatch: linear-gradient(135deg,#ef4444,#7f1d1d)"></button>
+              <button class="theme-chip" type="button" data-theme="blue" title="Azul" style="--swatch: linear-gradient(135deg,#3b82f6,#1e3a8a)"></button>
+              <button class="theme-chip active" type="button" data-theme="purple" title="Roxo" style="--swatch: linear-gradient(135deg,#a855f7,#581c87)"></button>
+              <button class="theme-chip" type="button" data-theme="green" title="Verde" style="--swatch: linear-gradient(135deg,#22c55e,#14532d)"></button>
+              <button class="theme-chip" type="button" data-theme="orange" title="Laranja" style="--swatch: linear-gradient(135deg,#f97316,#7c2d12)"></button>
+              <button class="theme-chip" type="button" data-theme="white" title="Branco" style="--swatch: linear-gradient(135deg,#f8fafc,#64748b)"></button>
+            </div>
+
+            <div class="toggle-list">
+              <label class="toggle-row">
+                <div>
+                  <span>Animações suaves</span>
+                  <small>Desative para ficar mais leve.</small>
+                </div>
+                <span class="switch"><input id="motionToggle" type="checkbox" checked /><span class="slider"></span></span>
+              </label>
+
+
+              <label class="toggle-row">
+                <div>
+                  <span>Tema claro</span>
+                  <small>Alterna entre visual preto/transparente e branco.</small>
+                </div>
+                <span class="switch"><input id="lightModeToggle" type="checkbox" /><span class="slider"></span></span>
+              </label>
+
+              <label class="toggle-row">
+                <div>
+                  <span>Modo compacto</span>
+                  <small>Reduz espaços.</small>
+                </div>
+                <span class="switch"><input id="compactToggle" type="checkbox" /><span class="slider"></span></span>
+              </label>
+            </div>
+          </article>
+
+          <article class="settings-card">
+            <h3>Padrões</h3>
+            <p>Defina como o ReiZip inicia.</p>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="defaultPresetSelect">Objetivo</label>
+                <select id="defaultPresetSelect">
+                  <option value="fast">Rápido</option>
+                  <option value="send">Enviar</option>
+                  <option value="backup">Backup</option>
+                  <option value="max">Máximo</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="defaultFormatSelect">Formato</label>
+                <select id="defaultFormatSelect">
+                  <option value="zip">ZIP</option>
+                  <option value="tar">TAR</option>
+                  <option value="tar.gz">TAR.GZ</option>
+                  <option value="tar.xz">TAR.XZ</option>
+                  <option value="tar.bz2">TAR.BZ2</option>
+                  <option value="gz">GZ</option>
+                  <option value="xz">XZ</option>
+                  <option value="bz2">BZ2</option>
+                </select>
+              </div>
+
+              <div class="field full">
+                <label for="defaultDestinationInput">Pasta padrão</label>
+                <input id="defaultDestinationInput" value="%USERPROFILE%/Downloads/ReiZip" />
+              </div>
+            </div>
+          </article>
+
+          <article class="settings-card">
+            <h3>Finalização</h3>
+            <p>Depois de terminar.</p>
+
+            <div class="toggle-list">
+              <label class="toggle-row">
+                <div>
+                  <span>Mostrar botão abrir local</span>
+                  <small>Facilita achar a saída.</small>
+                </div>
+                <span class="switch"><input id="openFolderToggle" type="checkbox" checked /><span class="slider"></span></span>
+              </label>
+
+              <label class="toggle-row">
+                <div>
+                  <span>Mostrar relatório</span>
+                  <small>Exibe tamanho original e final.</small>
+                </div>
+                <span class="switch"><input id="reportToggle" type="checkbox" checked /><span class="slider"></span></span>
+              </label>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="about">
+        <div class="about-grid">
+          <article class="about-card">
+            <h3>Sobre o ReiZip</h3>
+            <p>Compactador moderno com imagens, vídeos e foco em simplicidade.</p>
+
+            <div class="about-list">
+              <div class="about-item"><strong>Privacidade</strong><span>Arquivos processados localmente.</span></div>
+              <div class="about-item"><strong>Criador</strong><span>Rogério Martins Tosta dos Anjos</span></div>
+              <div class="about-item"><strong>Contato</strong><span>reizip5@gmail.com</span></div>
+            </div>
+          </article>
+
+          <article class="about-card">
+            <h3>Status</h3>
+            <p>Resumo atual.</p>
+
+            <div class="about-list">
+              <div class="about-item"><strong>Compactação</strong><span>ZIP, TAR, GZ, XZ, BZ2 e variações.</span></div>
+              <div class="about-item"><strong>Imagens</strong><span>Conversão via backend Rust.</span></div>
+              <div class="about-item"><strong>Vídeos</strong><span>FFmpeg no Windows. Android exige próxima etapa.</span></div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+  <div class="processing-lock" id="processingLock">
+    <div class="processing-spinner"></div>
+    <div>
+      <strong id="processingTitle">Processando...</strong>
+      <span id="processingText">Evite fechar o ReiZip até terminar.</span>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">
+    <div class="toast-row">
+      <div class="toast-icon" id="toastIcon">✅</div>
+      <div>
+        <strong id="toastTitle">Pronto</strong>
+        <p id="toastText">Ação concluída.</p>
+      </div>
+    </div>
+    <button class="toast-action" id="toastActionBtn" type="button">Abrir local</button>
+  </div>
+
+  <script>
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+
+    const tauri = window.__TAURI__;
+    const invoke = tauri?.core?.invoke;
+    const dialog = tauri?.dialog;
+
+    const defaultFolders = {
+      archive: "%USERPROFILE%/Downloads/ReiZip",
+      images: "%USERPROFILE%/Downloads/ReiZip Imagens",
+      videos: "%USERPROFILE%/Downloads/ReiZip Videos",
+      extract: "%USERPROFILE%/Downloads/ReiZip Extraido"
+    };
+
+    const themes = {
+      red: ["#ef4444", "#991b1b", "#7f1d1d", "#fecaca", "239,68,68"],
+      blue: ["#3b82f6", "#1d4ed8", "#1e3a8a", "#dbeafe", "59,130,246"],
+      purple: ["#a855f7", "#7e22ce", "#581c87", "#f3e8ff", "168,85,247"],
+      green: ["#22c55e", "#15803d", "#14532d", "#dcfce7", "34,197,94"],
+      orange: ["#f97316", "#c2410c", "#7c2d12", "#ffedd5", "249,115,22"],
+      white: ["#f8fafc", "#94a3b8", "#334155", "#f8fafc", "248,250,252"]
+    };
+
+    const state = {
+      files: [],
+      images: [],
+      videos: [],
+      zipFile: null,
+      preset: localStorage.getItem("reizip-default-preset") || "fast",
+      progressTimer: null,
+      toastTimer: null,
+      lastOutputPath: ""
+    };
+
+
+    function hideSplash() {
+      const splash = $("#splashScreen");
+      if (!splash) return;
+      splash.classList.add("hide");
+      setTimeout(() => splash.remove(), 650);
+    }
+
+    function scheduleSplash() {
+      const skipButton = $("#skipSplashBtn");
+      if (skipButton) skipButton.addEventListener("click", hideSplash);
+      setTimeout(hideSplash, 1850);
+    }
+
+
+
+    const APP_VERSION = "0.1.0";
+
+    /*
+      Para usar atualização real depois:
+      1. Crie um arquivo JSON online com este formato:
+         {
+           "version": "0.1.1",
+           "downloadUrl": "https://seu-link/ReiZip-Setup.exe",
+           "notes": "Correções e melhorias"
+         }
+      2. Coloque o link desse JSON em UPDATE_MANIFEST_URL.
+    */
+    const UPDATE_MANIFEST_URL = "";
+    const FALLBACK_DOWNLOAD_URL = "";
+
+    function compareVersions(a, b) {
+      const pa = String(a || "0").split(".").map((n) => Number(n) || 0);
+      const pb = String(b || "0").split(".").map((n) => Number(n) || 0);
+      const len = Math.max(pa.length, pb.length);
+
+      for (let i = 0; i < len; i += 1) {
+        const da = pa[i] || 0;
+        const db = pb[i] || 0;
+
+        if (da > db) return 1;
+        if (da < db) return -1;
+      }
+
+      return 0;
+    }
+
+    function setUpdateStatus(kind, title, text) {
+      const icon = $("#updateStatusIcon");
+      const titleEl = $("#updateStatusTitle");
+      const textEl = $("#updateStatusText");
+      const side = $("#updateSideStatus");
+
+      const icons = {
+        ok: "✅",
+        check: "🔎",
+        new: "⬆️",
+        warn: "⚠️",
+        error: "❌"
+      };
+
+      if (icon) icon.textContent = icons[kind] || "ℹ️";
+      if (titleEl) titleEl.textContent = title;
+      if (textEl) textEl.textContent = text;
+      if (side) side.textContent = title;
+    }
+
+    function setUpdateChecking(active) {
+      const progress = $("#updateProgress");
+      const button = $("#checkUpdateBtn");
+
+      if (progress) progress.classList.toggle("active", active);
+      if (button) {
+        button.disabled = active;
+        button.textContent = active ? "Verificando..." : "Verificar atualização";
+      }
+    }
+
+    function updateVersionUi(data = null) {
+      const lastCheck = localStorage.getItem("reizip-last-update-check") || "Nunca";
+      const available = data?.version || localStorage.getItem("reizip-available-version") || "Não verificada";
+      const url = data?.downloadUrl || localStorage.getItem("reizip-download-url") || FALLBACK_DOWNLOAD_URL || "Configure depois no código";
+
+      $("#currentVersionText").textContent = APP_VERSION;
+      $("#installedVersionInfo").textContent = APP_VERSION;
+      $("#updateSideCurrent").textContent = APP_VERSION;
+      $("#lastUpdateCheckInfo").textContent = lastCheck;
+      $("#availableVersionInfo").textContent = available;
+      $("#updateSideAvailable").textContent = available === "Não verificada" ? "—" : available;
+      $("#downloadUrlInfo").textContent = url;
+
+      const downloadBtn = $("#downloadUpdateBtn");
+      if (downloadBtn) {
+        const canDownload = Boolean(url) && url !== "Configure depois no código";
+        downloadBtn.disabled = !canDownload;
+      }
+    }
+
+    async function checkForUpdates() {
+      setUpdateChecking(true);
+      setUpdateStatus("check", "Verificando...", "Procurando uma versão nova do ReiZip.");
+
+      const checkedAt = new Date().toLocaleString("pt-BR");
+      localStorage.setItem("reizip-last-update-check", checkedAt);
+
+      try {
+        await new Promise((resolve) => setTimeout(resolve, 650));
+
+        if (!UPDATE_MANIFEST_URL) {
+          updateVersionUi();
+          setUpdateStatus(
+            "ok",
+            "Você está na versão atual",
+            "Nenhum link de atualização foi configurado ainda. Quando você tiver um site/GitHub/Drive, colocamos o link aqui."
+          );
+          showToast("Sem atualização configurada", "A tela já está pronta. Falta apenas colocar o link oficial de atualização.", "✅");
+          return;
+        }
+
+        const response = await fetch(UPDATE_MANIFEST_URL, { cache: "no-store" });
+
+        if (!response.ok) {
+          throw new Error(`Não consegui verificar. Status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        const latest = data.version || APP_VERSION;
+        const downloadUrl = data.downloadUrl || data.url || "";
+
+        localStorage.setItem("reizip-available-version", latest);
+        if (downloadUrl) localStorage.setItem("reizip-download-url", downloadUrl);
+
+        updateVersionUi({ version: latest, downloadUrl });
+
+        if (compareVersions(latest, APP_VERSION) > 0) {
+          setUpdateStatus("new", "Nova versão disponível", `A versão ${latest} está disponível para baixar.`);
+          showToast("Nova versão disponível", `ReiZip ${latest} pode ser baixado agora.`, "⬆️");
+        } else {
+          setUpdateStatus("ok", "Você está atualizado", `A versão ${APP_VERSION} já é a mais recente.`);
+          showToast("Tudo atualizado", "Você já está usando a versão mais recente.", "✅");
+        }
+      } catch (error) {
+        updateVersionUi();
+        setUpdateStatus("error", "Falha ao verificar", String(error));
+        showToast("Erro ao verificar", String(error), "⚠️");
+      } finally {
+        setUpdateChecking(false);
+      }
+    }
+
+    function downloadUpdate() {
+      const url = localStorage.getItem("reizip-download-url") || FALLBACK_DOWNLOAD_URL;
+
+      if (!url) {
+        showToast("Sem link de download", "Configure o link oficial antes de usar este botão.", "⚠️");
+        return;
+      }
+
+      window.open(url, "_blank");
+      showToast("Abrindo download", "O link da nova versão foi aberto.", "⬆️");
+    }
+
+    function currentTab() {
+      return document.querySelector(".section.active")?.id || "compress";
+    }
+
+    function setHeroValue(tab = currentTab()) {
+      const hero = $("#heroEstimate");
+      if (!hero) return;
+
+      if (tab === "compress") {
+        hero.textContent = formatBytes(finalSize());
+        return;
+      }
+
+      if (tab === "extract") {
+        hero.textContent = state.zipFile ? formatBytes(state.zipFile.size || 0) : "0 B";
+        return;
+      }
+
+      if (tab === "images") {
+        hero.textContent = state.images.length ? formatBytes(imageTotalSize()) : "0 B";
+        return;
+      }
+
+      if (tab === "videos") {
+        hero.textContent = state.videos.length ? formatBytes(videoEstimatedSize()) : "0 B";
+        return;
+      }
+
+      if (tab === "feedback") {
+        hero.textContent = "Suporte";
+        return;
+      }
+
+      if (tab === "support") {
+        hero.textContent = "Pix";
+        return;
+      }
+
+      if (tab === "updates") {
+        hero.textContent = APP_VERSION;
+        return;
+      }
+
+      if (tab === "settings") {
+        hero.textContent = "Tema";
+        return;
+      }
+
+      if (tab === "about") {
+        hero.textContent = "1.0";
+        return;
+      }
+
+      hero.textContent = "—";
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return "0 B";
+      const units = ["B", "KB", "MB", "GB", "TB"];
+      const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+      return `${(bytes / Math.pow(1024, index)).toFixed(index === 0 ? 0 : 2)} ${units[index]}`;
+    }
+
+    function isAndroidApp() {
+      return /Android/i.test(navigator.userAgent || "");
+    }
+
+    function updateProgressiveState() {
+      document.body.classList.toggle("has-files", state.files.length > 0);
+      document.body.classList.toggle("has-images", state.images.length > 0);
+      document.body.classList.toggle("has-videos", state.videos.length > 0);
+    }
+
+    async function loadPlatformFolders() {
+      if (!invoke) return;
+
+      try {
+        const folders = await invoke("get_default_folders");
+        defaultFolders.archive = folders.archive || defaultFolders.archive;
+        defaultFolders.images = folders.images || defaultFolders.images;
+        defaultFolders.videos = folders.videos || defaultFolders.videos;
+        defaultFolders.extract = folders.extract || defaultFolders.extract;
+      } catch (error) {
+        console.warn("Não foi possível carregar pastas padrão:", error);
+      }
+    }
+
+
+    function setProcessingState(active, title = "Processando...", text = "Evite fechar o ReiZip até terminar.") {
+      document.body.classList.toggle("processing", active);
+
+      const titleEl = $("#processingTitle");
+      const textEl = $("#processingText");
+
+      if (titleEl) titleEl.textContent = title;
+      if (textEl) textEl.textContent = text;
+    }
+
+    function safeFileLimitFor(files) {
+      const list = Array.from(files || []);
+      const total = list.reduce((sum, file) => sum + (file.size || 0), 0);
+      const largest = list.reduce((max, file) => Math.max(max, file.size || 0), 0);
+      const hasVideo = list.some((file) => /\.(mp4|mkv|mov|avi|webm|flv|wmv|m4v|ts|mts|m2ts|3gp|ogv|mpeg|mpg)$/i.test(file.name || ""));
+      const hasImage = list.some((file) => /\.(png|jpg|jpeg|webp|gif|bmp|tif|tiff|ico|tga|qoi|pnm|ppm|pgm|pbm|pam|hdr)$/i.test(file.name || ""));
+
+      if (hasVideo) {
+        return {
+          total,
+          largest,
+          limit: isAndroidApp() ? 45 * 1024 * 1024 : 90 * 1024 * 1024,
+          label: "vídeo"
+        };
+      }
+
+      if (hasImage) {
+        return {
+          total,
+          largest,
+          limit: isAndroidApp() ? 35 * 1024 * 1024 : 80 * 1024 * 1024,
+          label: "imagem"
+        };
+      }
+
+      return {
+        total,
+        largest,
+        limit: isAndroidApp() ? 60 * 1024 * 1024 : 140 * 1024 * 1024,
+        label: "arquivo"
+      };
+    }
+
+    function showToast(title, text, icon = "✅", actionPath = "") {
+      $("#toastTitle").textContent = title;
+      $("#toastText").textContent = text;
+      $("#toastIcon").textContent = icon;
+
+      const action = $("#toastActionBtn");
+      const canShowAction = Boolean(actionPath) && $("#openFolderToggle")?.checked !== false;
+
+      action.classList.toggle("show", canShowAction);
+      action.onclick = canShowAction ? () => openOutputLocation(actionPath) : null;
+
+      $("#toast").classList.add("show");
+      clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => $("#toast").classList.remove("show"), canShowAction ? 9000 : 3500);
+    }
+
+    async function openOutputLocation(path) {
+      if (!path) return;
+
+      try {
+        if (invoke) await invoke("open_path", { path });
+        else window.open(path, "_blank");
+      } catch (error) {
+        showToast("Não consegui abrir", "Abra manualmente a pasta de saída.", "⚠️");
+      }
+    }
+
+    function selectedFormat() {
+      return $("#formatSelect")?.value || "zip";
+    }
+
+    function normalizeFileName(name) {
+      const forbidden = ["<", ">", ":", "\"", "|", "?", "*"];
+      let clean = String(name || "arquivo_reizip");
+      forbidden.forEach((char) => clean = clean.split(char).join("_"));
+      while (clean.includes("  ")) clean = clean.replaceAll("  ", " ");
+      return clean.trim().slice(0, 160) || "arquivo_reizip";
+    }
+
+    function ensureExtension(name) {
+      const clean = normalizeFileName(name || "arquivo_reizip");
+      const lower = clean.toLowerCase();
+      const format = selectedFormat();
+      const known = [".zip", ".tar", ".tar.gz", ".tgz", ".tar.xz", ".txz", ".tar.bz2", ".tbz", ".gz", ".xz", ".bz2"];
+
+      if (known.some((ext) => lower.endsWith(ext))) return clean;
+      return `${clean}.${format}`;
+    }
+
+    function finalPath() {
+      let folder = $("#destinationInput")?.value?.trim() || defaultFolders.archive;
+      const name = ensureExtension($("#fileNameInput")?.value?.trim() || "meu_arquivo_reizip");
+      const slash = String.fromCharCode(92);
+
+      while (folder.endsWith("/") || folder.endsWith(slash)) folder = folder.slice(0, -1);
+
+      return `${folder}/${name}`;
+    }
+
+    function fileKey(file) {
+      return `${file.path || file.name}|${file.size}|${file.lastModified || 0}`;
+    }
+
+    function totalSize(items = state.files) {
+      return items.reduce((sum, file) => sum + file.size, 0);
+    }
+
+    function findDuplicateCount(files = state.files) {
+      const seen = new Set();
+      let duplicates = 0;
+
+      files.forEach((file) => {
+        const key = fileKey(file);
+        if (seen.has(key)) duplicates += 1;
+        seen.add(key);
+      });
+
+      return duplicates;
+    }
+
+    function iconFor(name) {
+      const ext = name.split(".").pop()?.toLowerCase() || "";
+
+      if (["png", "jpg", "jpeg", "webp", "gif", "svg"].includes(ext)) return "🖼️";
+      if (["mp4", "mkv", "mov", "avi", "webm"].includes(ext)) return "🎬";
+      if (["mp3", "wav", "ogg", "flac"].includes(ext)) return "🎵";
+      if (["zip", "rar", "7z", "tar", "gz", "xz"].includes(ext)) return "📦";
+      if (["txt", "json", "log", "md", "html", "css", "js", "lua"].includes(ext)) return "📝";
+      if (["exe", "msi"].includes(ext)) return "⚙️";
+      if (ext === "pdf") return "📕";
+
+      return "📄";
+    }
+
+    function reductionPercent() {
+      if (!state.files.length) return 0;
+
+      const level = Number($("#levelSelect")?.value || 5);
+      const presetBonus = { fast: -7, send: 3, backup: 0, max: 10 }[state.preset] || 0;
+
+      let weighted = 0;
+      let size = 0;
+
+      state.files.forEach((file) => {
+        const ext = file.name.split(".").pop()?.toLowerCase() || "";
+        let base = 22;
+
+        if (["txt", "json", "csv", "log", "md", "html", "css", "js", "lua", "xml", "sql"].includes(ext)) base = 58;
+        if (["doc", "docx", "ppt", "pptx", "xls", "xlsx", "pdf"].includes(ext)) base = 18;
+        if (["png", "jpg", "jpeg", "webp", "gif", "mp4", "mkv", "mov", "mp3", "ogg", "zip", "rar", "7z", "exe", "msi"].includes(ext)) base = 5;
+
+        const levelBonus = level === 9 ? 8 : level === 1 ? -7 : 0;
+        const reduction = Math.max(2, Math.min(72, base + presetBonus + levelBonus));
+
+        weighted += file.size * reduction;
+        size += file.size;
+      });
+
+      return Math.round(weighted / Math.max(size, 1));
+    }
+
+    function finalSize() {
+      return Math.round(totalSize() * (1 - reductionPercent() / 100));
+    }
+
+    function updateSummary() {
+      updateProgressiveState();
+
+      const original = totalSize();
+      const estimated = finalSize();
+      const saving = Math.max(0, original - estimated);
+      const percent = reductionPercent();
+      const duplicates = findDuplicateCount();
+
+      $("#summaryFiles").textContent = state.files.length;
+      $("#summaryOriginal").textContent = formatBytes(original);
+      $("#summaryEstimated").textContent = formatBytes(estimated);
+      $("#summarySaving").textContent = original ? `-${percent}% / ${formatBytes(saving)}` : "0%";
+      $("#summaryFormat").textContent = selectedFormat().toUpperCase();
+      $("#summaryStatus").textContent = state.files.length ? duplicates ? `${duplicates} duplicado(s)` : "Pronto" : "Aguardando";
+      $("#summaryPath").textContent = finalPath();
+      if (currentTab() === "compress") setHeroValue("compress");
+      $("#sideFiles").textContent = `${state.files.length} arquivo(s)`;
+      $("#sideSize").textContent = `${formatBytes(original)} na fila`;
+    }
+
+    function renderFiles() {
+      const list = $("#fileList");
+      const seen = new Set();
+
+      if (!state.files.length) {
+        list.innerHTML = `<li class="empty-item">Nenhum arquivo na fila ainda.</li>`;
+      } else {
+        list.innerHTML = state.files.map((file, index) => {
+          const key = fileKey(file);
+          const duplicate = seen.has(key);
+          seen.add(key);
+
+          const ext = file.name.split(".").pop()?.toLowerCase() || "";
+          const compressed = ["zip", "rar", "7z", "gz", "xz", "mp4", "mkv", "jpg", "jpeg", "png", "webp", "mp3", "exe", "msi"].includes(ext);
+          const tag = duplicate ? "Duplicado" : compressed ? "Pouco ganho" : index + 1;
+          const tagClass = duplicate ? "bad" : compressed ? "warn" : "";
+
+          return `
+            <li class="file-item">
+              <div class="file-left">
+                <div class="file-badge">${iconFor(file.name)}</div>
+                <div>
+                  <span class="file-name" title="${file.name}">${file.name}</span>
+                  <span class="file-size">${formatBytes(file.size)}</span>
+                </div>
+              </div>
+              <div class="file-actions">
+                <span class="file-tag ${tagClass}">${tag}</span>
+                <button class="remove-file-btn" type="button" data-remove-file="${index}" title="Remover arquivo">×</button>
+              </div>
+            </li>
+          `;
+        }).join("");
+      }
+
+      updateSummary();
+    }
+
+    async function fileToUploadPayload(file) {
+      const buffer = await file.arrayBuffer();
+
+      return {
+        name: file.name || "arquivo",
+        bytes: Array.from(new Uint8Array(buffer))
+      };
+    }
+
+    async function importBrowserFiles(files) {
+      const incoming = Array.from(files || []).filter((file) => file && file.size >= 0);
+
+      if (!incoming.length) return null;
+
+      const hasRealPaths = incoming.every((file) => file.path);
+      if (hasRealPaths || !invoke) return incoming;
+
+      const info = safeFileLimitFor(incoming);
+
+      if (info.total > info.limit || info.largest > info.limit) {
+        const limitText = formatBytes(info.limit);
+        const totalText = formatBytes(info.total);
+
+        showToast(
+          "Arquivo pesado demais para importar",
+          `Esse ${info.label} tem ${totalText}. Para evitar travamento, use o seletor nativo no PC ou escolha um arquivo menor no celular. Limite seguro: ${limitText}.`,
+          "⚠️"
+        );
+
+        return null;
+      }
+
+      try {
+        setProcessingState(true, "Importando arquivo...", "Copiando para a área segura sem travar o máximo possível.");
+        await new Promise((resolve) => setTimeout(resolve, 80));
+
+        const uploads = [];
+
+        for (const file of incoming) {
+          const buffer = await file.arrayBuffer();
+          uploads.push({
+            name: file.name || "arquivo",
+            bytes: Array.from(new Uint8Array(buffer))
+          });
+
+          await new Promise((resolve) => setTimeout(resolve, 20));
+        }
+
+        const imported = await invoke("import_uploaded_files", { files: uploads });
+
+        return imported.map((item) => ({
+          name: item.name,
+          size: item.size,
+          path: item.path,
+          isDir: item.isDir,
+          lastModified: 0,
+          imported: true
+        }));
+      } catch (error) {
+        showToast("Falha ao importar", String(error), "⚠️");
+        return null;
+      } finally {
+        setProcessingState(false);
+      }
+    }
+
+    async function addFiles(files, mode = "replace") {
+      const incoming = await importBrowserFiles(files);
+
+      if (!incoming || !incoming.length) return;
+
+      state.files = mode === "append" ? [...state.files, ...incoming] : incoming;
+
+      renderFiles();
+      switchTab("compress");
+      showToast("Arquivos adicionados", `${incoming.length} arquivo(s) na fila.`, "📦");
+    }
+
+    function removeDuplicates() {
+      const seen = new Set();
+      const before = state.files.length;
+
+      state.files = state.files.filter((file) => {
+        const key = fileKey(file);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+
+      const removed = before - state.files.length;
+
+      renderFiles();
+      showToast("Duplicados removidos", `${removed} arquivo(s) removido(s).`, removed ? "🧹" : "✅");
+    }
+
+    async function chooseNativePaths(directory = false) {
+      if (isAndroidApp()) {
+        if (directory) $("#folderInput").click();
+        else $("#fileInput").click();
+        return;
+      }
+
+      if (!dialog?.open || !invoke) {
+        if (directory) $("#folderInput").click();
+        else $("#fileInput").click();
+        return;
+      }
+
+      try {
+        const selected = await dialog.open({ multiple: true, directory });
+        if (!selected) return;
+
+        const paths = Array.isArray(selected) ? selected : [selected];
+        const items = await invoke("describe_paths", { paths });
+
+        state.files = items.map((item) => ({
+          name: item.name,
+          size: item.size,
+          path: item.path,
+          isDir: item.isDir,
+          lastModified: 0
+        }));
+
+        renderFiles();
+        switchTab("compress");
+        showToast("Arquivos adicionados", `${items.length} item(ns) na fila.`, "📦");
+      } catch (error) {
+        showToast("Erro ao escolher arquivos", String(error), "⚠️");
+      }
+    }
+
+    function setLoading(isLoading, label = "Compactando...") {
+      $("#compressBtn").disabled = isLoading;
+      $("#compressBtn").textContent = isLoading ? label : "Compactar agora";
+    }
+
+    function startProgress(cardId, fillId, textId, percentId, label) {
+      clearInterval(state.progressTimer);
+
+      const card = $(cardId);
+      const fill = $(fillId);
+      const text = $(textId);
+      const percent = $(percentId);
+
+      card.classList.add("active");
+      fill.style.width = "0%";
+      percent.textContent = "0%";
+      text.textContent = label;
+
+      let progress = 0;
+
+      state.progressTimer = setInterval(() => {
+        progress = Math.min(progress + 5, 92);
+        fill.style.width = `${progress}%`;
+        percent.textContent = `${progress}%`;
+      }, 160);
+    }
+
+    function finishProgress(fillId, textId, percentId) {
+      clearInterval(state.progressTimer);
+      $(fillId).style.width = "100%";
+      $(percentId).textContent = "100%";
+      $(textId).textContent = "Concluído";
+    }
+
+    async function compressArchive() {
+      if (!state.files.length) {
+        showToast("Não dá para compactar ainda", "Adicione pelo menos um arquivo.", "⚠️");
+        return;
+      }
+
+      if (!invoke) {
+        showToast("Backend indisponível", "Rode pelo Tauri.", "⚠️");
+        return;
+      }
+
+      const paths = state.files.map((file) => file.path).filter(Boolean);
+
+      if (paths.length !== state.files.length) {
+        showToast("Use o seletor do ReiZip", "Para compactar de verdade, use Escolher arquivos ou Escolher pasta.", "⚠️");
+        return;
+      }
+
+      try {
+        setLoading(true);
+        setProcessingState(true, "Compactando arquivos...", "O ReiZip está criando o arquivo final.");
+        startProgress("#progressCard", "#progressFill", "#progressText", "#progressPercent", "Compactando...");
+
+        const result = await invoke("compress_archive", {
+          paths,
+          outputPath: finalPath(),
+          outputFormat: selectedFormat()
+        });
+
+        finishProgress("#progressFill", "#progressText", "#progressPercent");
+
+        state.lastOutputPath = result.outputPath;
+        showToast("Arquivo criado", `Salvo em: ${result.outputPath}`, "✅", result.outputPath);
+      } catch (error) {
+        clearInterval(state.progressTimer);
+        showToast("Erro ao compactar", String(error), "⚠️");
+      } finally {
+        setProcessingState(false);
+        setLoading(false);
+      }
+    }
+
+    function isImageName(name) {
+      const ext = name.split(".").pop()?.toLowerCase() || "";
+      return ["png", "jpg", "jpeg", "webp", "gif", "bmp", "tif", "tiff", "ico", "tga", "qoi", "pnm", "ppm", "pgm", "pbm", "pam", "hdr"].includes(ext);
+    }
+
+    function imageTotalSize() {
+      return totalSize(state.images);
+    }
+
+    function imageDestination() {
+      let folder = $("#imageDestinationInput")?.value?.trim() || defaultFolders.images;
+      const slash = String.fromCharCode(92);
+
+      while (folder.endsWith("/") || folder.endsWith(slash)) folder = folder.slice(0, -1);
+
+      return folder;
+    }
+
+    function updateImageSummary() {
+      updateProgressiveState();
+
+      $("#imageSummaryCount").textContent = state.images.length;
+      $("#imageSummarySize").textContent = formatBytes(imageTotalSize());
+      $("#imageSummaryFormat").textContent = String($("#imageFormatSelect")?.value || "jpg").toUpperCase();
+      $("#imageSummaryStatus").textContent = state.images.length ? "Pronto" : "Aguardando";
+      $("#imageSummaryPath").textContent = imageDestination();
+      if (currentTab() === "images") setHeroValue("images");
+    }
+
+    function renderImages() {
+      const list = $("#imageList");
+
+      if (!state.images.length) {
+        list.innerHTML = `<li class="empty-item">Nenhuma imagem selecionada.</li>`;
+      } else {
+        list.innerHTML = state.images.map((file, index) => {
+          const invalid = !isImageName(file.name);
+
+          return `
+            <li class="file-item">
+              <div class="file-left">
+                <div class="file-badge">🖼️</div>
+                <div>
+                  <span class="file-name" title="${file.name}">${file.name}</span>
+                  <span class="file-size">${formatBytes(file.size)}</span>
+                </div>
+              </div>
+              <div class="file-actions">
+                <span class="file-tag ${invalid ? "warn" : ""}">${invalid ? "Verificar" : index + 1}</span>
+                <button class="remove-file-btn" type="button" data-remove-image="${index}" title="Remover imagem">×</button>
+              </div>
+            </li>
+          `;
+        }).join("");
+      }
+
+      updateImageSummary();
+    }
+
+    async function addImages(files) {
+      const incoming = await importBrowserFiles(files);
+
+      if (!incoming || !incoming.length) return;
+
+      state.images = incoming;
+
+      renderImages();
+      switchTab("images");
+      showToast("Imagens adicionadas", `${incoming.length} imagem(ns) na fila.`, "🖼️");
+    }
+
+    async function chooseNativeImages() {
+      if (isAndroidApp()) {
+        $("#imageInput").click();
+        return;
+      }
+
+      if (!dialog?.open || !invoke) {
+        $("#imageInput").click();
+        return;
+      }
+
+      try {
+        const selected = await dialog.open({
+          multiple: true,
+          filters: [{ name: "Imagens", extensions: ["png", "jpg", "jpeg", "webp", "gif", "bmp", "tif", "tiff", "ico", "tga", "qoi", "pnm", "ppm", "pgm", "pbm", "pam", "hdr"] }]
+        });
+
+        if (!selected) return;
+
+        const paths = Array.isArray(selected) ? selected : [selected];
+        const items = await invoke("describe_paths", { paths });
+
+        state.images = items.map((item) => ({
+          name: item.name,
+          size: item.size,
+          path: item.path,
+          isDir: item.isDir,
+          lastModified: 0
+        }));
+
+        renderImages();
+        switchTab("images");
+        showToast("Imagens adicionadas", `${items.length} imagem(ns) na fila.`, "🖼️");
+      } catch (error) {
+        showToast("Erro ao escolher imagens", String(error), "⚠️");
+      }
+    }
+
+    async function convertImagesReal() {
+      if (!state.images.length) {
+        showToast("Não dá para converter ainda", "Adicione pelo menos uma imagem.", "⚠️");
+        return;
+      }
+
+      if (!invoke) {
+        showToast("Backend indisponível", "Rode pelo Tauri.", "⚠️");
+        return;
+      }
+
+      const paths = state.images.map((file) => file.path).filter(Boolean);
+
+      if (paths.length !== state.images.length) {
+        showToast("Use o seletor do ReiZip", "Para converter de verdade, use Escolher imagens.", "⚠️");
+        return;
+      }
+
+      try {
+        setProcessingState(true, "Convertendo imagens...", "Imagens grandes podem levar alguns segundos.");
+        startProgress("#imageProgressCard", "#imageProgressFill", "#imageProgressText", "#imageProgressPercent", "Convertendo imagens...");
+
+        const result = await invoke("convert_images", {
+          paths,
+          outputFormat: $("#imageFormatSelect").value,
+          outputFolder: imageDestination(),
+          quality: Number($("#imageQualitySelect").value || 82),
+          resizeMode: $("#imageResizeSelect").value,
+          maxSize: Number($("#imageMaxSizeInput").value || 1920),
+          keepTransparency: $("#keepTransparencyToggle").checked,
+          keepMetadata: $("#keepMetadataToggle").checked,
+          avoidOverwrite: $("#imageAvoidOverwriteToggle").checked
+        });
+
+        finishProgress("#imageProgressFill", "#imageProgressText", "#imageProgressPercent");
+
+        state.lastOutputPath = result.outputFolder;
+        showToast("Imagens convertidas", `${result.converted || state.images.length} arquivo(s) salvo(s).`, "✅", result.outputFolder);
+      } catch (error) {
+        clearInterval(state.progressTimer);
+        showToast("Erro ao converter imagens", String(error), "⚠️");
+      } finally {
+        setProcessingState(false);
+      }
+    }
+
+    function isVideoName(name) {
+      const ext = name.split(".").pop()?.toLowerCase() || "";
+      return ["mp4", "mkv", "mov", "avi", "webm", "flv", "wmv", "m4v", "ts", "mts", "m2ts", "3gp", "ogv", "mpeg", "mpg"].includes(ext);
+    }
+
+    function videoTotalSize() {
+      return totalSize(state.videos);
+    }
+
+    function videoTargetBytes() {
+      const mb = Number($("#videoTargetSizeInput")?.value || 10);
+      return Math.max(1, Math.min(500, mb)) * 1024 * 1024;
+    }
+
+    function videoEstimatedSize() {
+      const original = videoTotalSize();
+
+      if (!original) return 0;
+
+      const preset = $("#videoPresetSelect")?.value || "balanced";
+      const crf = Number($("#videoCrfSelect")?.value || 24);
+      const resolution = $("#videoResolutionSelect")?.value || "original";
+      const format = $("#videoFormatSelect")?.value || "mp4";
+      const target = videoTargetBytes();
+
+      if (["discord", "discord-basic", "discord-nitro"].includes(preset)) {
+        return Math.min(original, Math.floor(target * 0.96));
+      }
+
+      if (["mp3", "m4a", "wav", "ogg"].includes(format)) {
+        if (format === "wav") return Math.min(original, Math.max(original * 0.35, 8 * 1024 * 1024));
+        return Math.min(original, Math.max(original * 0.12, 900 * 1024));
+      }
+
+      let factor = 0.58;
+
+      if (crf <= 20) factor = 0.78;
+      if (crf >= 28) factor = 0.34;
+      if (crf >= 32) factor = 0.22;
+      if (resolution === "1080") factor *= 0.85;
+      if (resolution === "720") factor *= 0.62;
+      if (resolution === "480") factor *= 0.42;
+      if (resolution === "360") factor *= 0.3;
+      if (format === "gif") factor *= 1.2;
+      if (format === "webm") factor *= 0.78;
+
+      return Math.max(1, Math.floor(original * factor));
+    }
+
+    function videoDestination() {
+      let folder = $("#videoDestinationInput")?.value?.trim() || defaultFolders.videos;
+      const slash = String.fromCharCode(92);
+
+      while (folder.endsWith("/") || folder.endsWith(slash)) folder = folder.slice(0, -1);
+
+      return folder;
+    }
+
+    function updateVideoSummary() {
+      updateProgressiveState();
+
+      $("#videoSummaryCount").textContent = state.videos.length;
+      $("#videoSummarySize").textContent = formatBytes(videoTotalSize());
+      $("#videoSummaryFormat").textContent = String($("#videoFormatSelect")?.value || "mp4").toUpperCase();
+      $("#videoSummaryEstimated").textContent = formatBytes(videoEstimatedSize());
+      $("#videoSummaryTarget").textContent = formatBytes(videoTargetBytes());
+      $("#videoSummaryStatus").textContent = state.videos.length ? "Pronto" : "Aguardando";
+      $("#videoSummaryPath").textContent = videoDestination();
+      if (currentTab() === "videos") setHeroValue("videos");
+    }
+
+    function renderVideos() {
+      const list = $("#videoList");
+
+      if (!state.videos.length) {
+        list.innerHTML = `<li class="empty-item">Nenhum vídeo selecionado.</li>`;
+      } else {
+        list.innerHTML = state.videos.map((file, index) => {
+          const invalid = !isVideoName(file.name);
+
+          return `
+            <li class="file-item">
+              <div class="file-left">
+                <div class="file-badge">🎬</div>
+                <div>
+                  <span class="file-name" title="${file.name}">${file.name}</span>
+                  <span class="file-size">${formatBytes(file.size)}</span>
+                </div>
+              </div>
+              <div class="file-actions">
+                <span class="file-tag ${invalid ? "warn" : ""}">${invalid ? "Verificar" : index + 1}</span>
+                <button class="remove-file-btn" type="button" data-remove-video="${index}" title="Remover vídeo">×</button>
+              </div>
+            </li>
+          `;
+        }).join("");
+      }
+
+      updateVideoSummary();
+    }
+
+    async function addVideos(files) {
+      const incoming = await importBrowserFiles(files);
+
+      if (!incoming || !incoming.length) return;
+
+      state.videos = incoming;
+
+      renderVideos();
+      switchTab("videos");
+      showToast("Vídeos adicionados", `${incoming.length} vídeo(s) na fila.`, "🎬");
+    }
+
+    async function chooseNativeVideos() {
+      if (isAndroidApp()) {
+        $("#videoInput").click();
+        return;
+      }
+
+      if (!dialog?.open || !invoke) {
+        $("#videoInput").click();
+        return;
+      }
+
+      try {
+        const selected = await dialog.open({
+          multiple: true,
+          filters: [{ name: "Vídeos", extensions: ["mp4", "mkv", "mov", "avi", "webm", "flv", "wmv", "m4v", "ts", "mts", "m2ts", "3gp", "ogv", "mpeg", "mpg"] }]
+        });
+
+        if (!selected) return;
+
+        const paths = Array.isArray(selected) ? selected : [selected];
+        const items = await invoke("describe_paths", { paths });
+
+        state.videos = items.map((item) => ({
+          name: item.name,
+          size: item.size,
+          path: item.path,
+          isDir: item.isDir,
+          lastModified: 0
+        }));
+
+        renderVideos();
+        switchTab("videos");
+        showToast("Vídeos adicionados", `${items.length} vídeo(s) na fila.`, "🎬");
+      } catch (error) {
+        showToast("Erro ao escolher vídeos", String(error), "⚠️");
+      }
+    }
+
+    function applyDiscordPreset(kind = "discord") {
+      const target = kind === "discord-nitro" ? 500 : kind === "discord-basic" ? 50 : 10;
+
+      $("#videoTargetSizeInput").value = target;
+      $("#videoFormatSelect").value = "mp4";
+      $("#videoResolutionSelect").value = target >= 50 ? "1080" : "720";
+      $("#videoCrfSelect").value = target >= 50 ? "24" : "28";
+      $("#videoAudioSelect").value = target >= 50 ? "128k" : "96k";
+      $("#videoSpeedSelect").value = "fast";
+
+      updateVideoSummary();
+      showToast("Preset Discord aplicado", `Tentando deixar o vídeo abaixo de ${target} MB.`, "🎯");
+    }
+
+    async function convertVideosReal() {
+      if (!state.videos.length) {
+        showToast("Não dá para processar ainda", "Adicione pelo menos um vídeo.", "⚠️");
+        return;
+      }
+
+      if (!invoke) {
+        showToast("Backend indisponível", "Rode pelo Tauri.", "⚠️");
+        return;
+      }
+
+      const paths = state.videos.map((file) => file.path).filter(Boolean);
+
+      if (paths.length !== state.videos.length) {
+        showToast("Use o seletor do ReiZip", "Para processar de verdade, use Escolher vídeos.", "⚠️");
+        return;
+      }
+
+      try {
+        setProcessingState(true, "Processando vídeo...", "Vídeos usam mais CPU e podem demorar.");
+        startProgress("#videoProgressCard", "#videoProgressFill", "#videoProgressText", "#videoProgressPercent", "Processando vídeos...");
+
+        const result = await invoke("convert_videos", {
+          paths,
+          outputFormat: $("#videoFormatSelect").value,
+          outputFolder: videoDestination(),
+          preset: $("#videoPresetSelect").value,
+          resolution: $("#videoResolutionSelect").value,
+          crf: Number($("#videoCrfSelect").value || 24),
+          audioBitrate: $("#videoAudioSelect").value,
+          speed: $("#videoSpeedSelect").value,
+          targetSizeMb: Number($("#videoTargetSizeInput").value || 0),
+          avoidOverwrite: $("#videoAvoidOverwriteToggle").checked,
+          fastStart: $("#videoFastStartToggle").checked
+        });
+
+        finishProgress("#videoProgressFill", "#videoProgressText", "#videoProgressPercent");
+
+        state.lastOutputPath = result.outputFolder;
+        showToast("Vídeos processados", `${result.converted || state.videos.length} arquivo(s) salvo(s).`, "✅", result.outputFolder);
+      } catch (error) {
+        clearInterval(state.progressTimer);
+        showToast("Erro ao processar vídeo", String(error), "⚠️");
+      } finally {
+        setProcessingState(false);
+      }
+    }
+
+    async function chooseExtractFile() {
+      if (isAndroidApp() || !dialog?.open || !invoke) {
+        $("#zipInput").click();
+        return;
+      }
+
+      try {
+        const selected = await dialog.open({
+          multiple: false,
+          filters: [{ name: "Compactados", extensions: ["zip", "tar", "gz", "tgz", "xz", "txz", "bz2", "tbz"] }]
+        });
+
+        if (!selected) return;
+
+        const items = await invoke("describe_paths", { paths: [selected] });
+        const item = items[0];
+
+        state.zipFile = {
+          name: item.name,
+          size: item.size,
+          path: item.path
+        };
+
+        renderZipFile();
+      } catch (error) {
+        showToast("Erro ao escolher compactado", String(error), "⚠️");
+      }
+    }
+
+    function renderZipFile() {
+      $("#zipList").innerHTML = state.zipFile
+        ? `<li class="file-item">
+            <div class="file-left">
+              <div class="file-badge">📦</div>
+              <div>
+                <span class="file-name">${state.zipFile.name}</span>
+                <span class="file-size">${formatBytes(state.zipFile.size)}</span>
+              </div>
+            </div>
+            <span class="file-tag">Arquivo</span>
+          </li>`
+        : `<li class="empty-item">Nenhum arquivo compactado selecionado.</li>`;
+      if (currentTab() === "extract") setHeroValue("extract");
+    }
+
+    async function extractArchiveReal() {
+      if (!state.zipFile) {
+        showToast("Escolha um compactado", "Selecione um arquivo antes de extrair.", "⚠️");
+        return;
+      }
+
+      if (!invoke) {
+        showToast("Backend indisponível", "Rode pelo Tauri.", "⚠️");
+        return;
+      }
+
+      try {
+        setProcessingState(true, "Extraindo arquivos...", "Aguarde até a extração terminar.");
+        const result = await invoke("extract_archive", {
+          inputPath: state.zipFile.path,
+          outputFolder: $("#extractDestinationInput").value || defaultFolders.extract
+        });
+
+        showToast("Extração concluída", `${result.extracted || 0} arquivo(s) extraído(s).`, "✅", result.outputFolder);
+      } catch (error) {
+        showToast("Erro ao extrair", String(error), "⚠️");
+      } finally {
+        setProcessingState(false);
+      }
+    }
+
+    function sendFeedbackEmail() {
+      const type = $("#feedbackTypeSelect")?.value || "Feedback";
+      const contact = $("#feedbackEmailInput")?.value?.trim() || "Não informado";
+      const title = $("#feedbackTitleInput")?.value?.trim() || "Sem título";
+      const message = $("#feedbackMessageInput")?.value?.trim() || "Sem mensagem";
+      const image = $("#feedbackImageInput")?.files?.[0]?.name || "Nenhuma imagem selecionada";
+      const subject = encodeURIComponent(`[ReiZip] ${type}: ${title}`);
+      const body = encodeURIComponent(
+        `Tipo: ${type}\n` +
+        `Título: ${title}\n` +
+        `Contato do usuário: ${contact}\n` +
+        `Imagem/print selecionado: ${image}\n\n` +
+        `Mensagem:\n${message}\n\n` +
+        `Observação: se houver print/foto, anexe manualmente neste e-mail antes de enviar.`
+      );
+
+      window.location.href = `mailto:reizip5@gmail.com?subject=${subject}&body=${body}`;
+      showToast("Abrindo e-mail", "Anexe a foto manualmente se necessário.", "📧");
+    }
+
+    function clearFeedbackForm() {
+      $("#feedbackTypeSelect").value = "Bug";
+      $("#feedbackEmailInput").value = "";
+      $("#feedbackTitleInput").value = "";
+      $("#feedbackMessageInput").value = "";
+      $("#feedbackImageInput").value = "";
+      $("#feedbackImageName").textContent = "Nenhum arquivo escolhido";
+      showToast("Formulário limpo", "O feedback foi apagado da tela.", "🧹");
+    }
+
+    async function copyPixKey() {
+      const key = "90aa921e-ffb5-49fd-9d09-0b45105f92ea";
+
+      try {
+        await navigator.clipboard.writeText(key);
+        $("#pixCopyStatus").textContent = "Chave copiada";
+        showToast("Pix copiado", "Cole a chave Pix no aplicativo do seu banco.", "💖");
+      } catch (error) {
+        showToast("Não consegui copiar", "Copie a chave Pix manualmente na tela.", "⚠️");
+      }
+    }
+
+    function switchTab(tab) {
+      const pageInfo = {
+        compress: {
+          pill: "fluxo simples em 3 passos",
+          title: "Compactar ficou <span>limpo.</span>",
+          subtitle: "Escolha arquivos ou pastas, defina o objetivo e salve no local desejado.",
+          metric: "Estimativa atual"
+        },
+        extract: {
+          pill: "extração rápida",
+          title: "Extraia sem <span>confusão.</span>",
+          subtitle: "Selecione um compactado, escolha a pasta e extraia com segurança.",
+          metric: "Arquivo selecionado"
+        },
+        images: {
+          pill: "conversor de imagens",
+          title: "Fotos em <span>outro formato.</span>",
+          subtitle: "Transforme PNG, JPG, WEBP, BMP, TIFF, ICO e outros.",
+          metric: "Imagens selecionadas"
+        },
+        videos: {
+          pill: "otimizador de vídeos",
+          title: "Vídeos mais <span>leves.</span>",
+          subtitle: "Reduza vídeos para WhatsApp, Discord e armazenamento.",
+          metric: "Vídeos selecionados"
+        },
+        feedback: {
+          pill: "contato e suporte",
+          title: "Ajude o ReiZip a <span>melhorar.</span>",
+          subtitle: "Reporte bugs, envie sugestões e mande detalhes para o criador.",
+          metric: "Suporte"
+        },
+        support: {
+          pill: "apoie o projeto",
+          title: "Apoie o <span>ReiZip.</span>",
+          subtitle: "Copie a chave Pix e apoie o desenvolvimento do aplicativo.",
+          metric: "Pix"
+        },
+        updates: {
+          pill: "central de atualizações",
+          title: "Mantenha o <span>ReiZip.</span>",
+          subtitle: "Veja sua versão atual, procure updates e baixe uma versão nova quando estiver disponível.",
+          metric: "Atualizações"
+        },
+        settings: {
+          pill: "preferências",
+          title: "Configuração <span>clara.</span>",
+          subtitle: "Ajuste visual, pasta padrão, avisos de segurança e comportamento.",
+          metric: "Preferências"
+        },
+        about: {
+          pill: "sobre o app",
+          title: "ReiZip para <span>todos.</span>",
+          subtitle: "Compactador local, moderno e simples.",
+          metric: "Versão 1.0"
+        }
+      };
+
+      const info = pageInfo[tab] || pageInfo.compress;
+
+      $$(".nav-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tab));
+      $$(".section").forEach((section) => section.classList.toggle("active", section.id === tab));
+
+      $("#pagePill").innerHTML = `<span class="dot"></span>${info.pill}`;
+      $("#pageTitle").innerHTML = info.title;
+      $("#pageSubtitle").textContent = info.subtitle;
+      $("#heroMetricLabel").textContent = info.metric;
+      setHeroValue(tab);
+    }
+
+    function applyTheme(name) {
+      const theme = themes[name] || themes.purple;
+
+      document.documentElement.style.setProperty("--accent", theme[0]);
+      document.documentElement.style.setProperty("--accent-2", theme[1]);
+      document.documentElement.style.setProperty("--accent-3", theme[2]);
+      document.documentElement.style.setProperty("--accent-soft", theme[3]);
+      document.documentElement.style.setProperty("--accent-rgb", theme[4]);
+
+      localStorage.setItem("reizip-theme", name);
+      $$(".theme-chip").forEach((chip) => chip.classList.toggle("active", chip.dataset.theme === name));
+    }
+
+    function setPreset(preset, silent = false) {
+      state.preset = preset;
+      localStorage.setItem("reizip-default-preset", preset);
+
+      $$(".choice-card").forEach((card) => card.classList.toggle("active", card.dataset.preset === preset));
+
+      const level = $("#levelSelect");
+      const fileName = $("#fileNameInput");
+      const today = new Date().toISOString().slice(0, 10).replaceAll("-", "");
+      const ext = selectedFormat();
+
+      if (preset === "fast") {
+        level.value = "1";
+        fileName.value = `arquivo_rapido_reizip.${ext}`;
+      }
+
+      if (preset === "send") {
+        level.value = "5";
+        fileName.value = `enviar_reizip.${ext}`;
+      }
+
+      if (preset === "backup") {
+        level.value = "5";
+        fileName.value = `backup_${today}_reizip.${ext}`;
+      }
+
+      if (preset === "max") {
+        level.value = "9";
+        fileName.value = `maxima_compressao_reizip.${ext}`;
+      }
+
+      updateSummary();
+
+      if (!silent) showToast("Objetivo alterado", "O ReiZip ajustou as opções automaticamente.", "🎯");
+    }
+
+    function bindDropzone(element, callback) {
+      ["dragenter", "dragover"].forEach((name) => {
+        element.addEventListener(name, (event) => {
+          event.preventDefault();
+          element.classList.add("dragging");
+        });
+      });
+
+      ["dragleave", "drop"].forEach((name) => {
+        element.addEventListener(name, (event) => {
+          event.preventDefault();
+          element.classList.remove("dragging");
+        });
+      });
+
+      element.addEventListener("drop", (event) => callback(event.dataTransfer.files));
+    }
+
+    function bindEvents() {
+      $$(".nav-btn").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+      $$(".choice-card").forEach((card) => card.addEventListener("click", () => setPreset(card.dataset.preset)));
+      $$(".theme-chip").forEach((chip) => chip.addEventListener("click", () => {
+        applyTheme(chip.dataset.theme);
+        showToast("Cor alterada", `${chip.title} aplicado no ReiZip.`, "🎨");
+      }));
+
+      $("#selectFilesBtn").addEventListener("click", () => chooseNativePaths(false));
+      $("#selectFolderBtn").addEventListener("click", () => chooseNativePaths(true));
+      $("#fileInput").addEventListener("change", (event) => addFiles(event.target.files));
+      $("#folderInput").addEventListener("change", (event) => addFiles(event.target.files));
+
+      $("#clearBtn").addEventListener("click", () => {
+        state.files = [];
+        $("#fileInput").value = "";
+        $("#folderInput").value = "";
+        renderFiles();
+        showToast("Fila limpa", "Todos os arquivos foram removidos.", "🧹");
+      });
+
+      $("#fileList").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-remove-file]");
+        if (!button) return;
+        const index = Number(button.dataset.removeFile);
+        const removed = state.files[index]?.name || "arquivo";
+        state.files.splice(index, 1);
+        renderFiles();
+        showToast("Arquivo removido", `${removed} saiu da fila.`, "🗑️");
+      });
+
+      $("#removeDuplicatesBtn").addEventListener("click", removeDuplicates);
+
+      $("#downloadsBtn").addEventListener("click", () => {
+        $("#destinationInput").value = defaultFolders.archive;
+        updateSummary();
+        showToast("Destino alterado", "O arquivo final ficará em Downloads/ReiZip.", "📁");
+      });
+
+      $("#previewBtn").addEventListener("click", () => {
+        if (!state.files.length) {
+          showToast("Prévia vazia", "Adicione arquivos primeiro.", "👀");
+          return;
+        }
+
+        showToast("Prévia", `Estimado: ${formatBytes(finalSize())}. Economia: ${reductionPercent()}%.`, "📊");
+      });
+
+      $("#compressBtn").addEventListener("click", compressArchive);
+
+      ["#fileNameInput", "#destinationInput", "#levelSelect", "#formatSelect", "#structureSelect", "#conflictSelect"].forEach((selector) => {
+        const element = $(selector);
+        if (!element) return;
+        element.addEventListener("input", updateSummary);
+        element.addEventListener("change", updateSummary);
+      });
+
+      $("#selectImagesBtn").addEventListener("click", chooseNativeImages);
+      $("#imageInput").addEventListener("change", (event) => addImages(event.target.files));
+
+      $("#clearImagesBtn").addEventListener("click", () => {
+        state.images = [];
+        $("#imageInput").value = "";
+        renderImages();
+        showToast("Lista limpa", "Todas as imagens foram removidas.", "🧹");
+      });
+
+      $("#imageList").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-remove-image]");
+        if (!button) return;
+        const index = Number(button.dataset.removeImage);
+        const removed = state.images[index]?.name || "imagem";
+        state.images.splice(index, 1);
+        renderImages();
+        showToast("Imagem removida", `${removed} saiu da fila.`, "🗑️");
+      });
+
+      $("#imageDownloadsBtn").addEventListener("click", () => {
+        $("#imageDestinationInput").value = defaultFolders.images;
+        updateImageSummary();
+        localStorage.setItem("reizip-image-destination", $("#imageDestinationInput").value);
+        showToast("Destino alterado", "As imagens ficarão em Downloads/ReiZip Imagens.", "📁");
+      });
+
+      $("#convertImagesBtn").addEventListener("click", convertImagesReal);
+      $("#imagePreviewBtn").addEventListener("click", () => showToast("Prévia", `${state.images.length} imagem(ns) para ${$("#imageFormatSelect").value.toUpperCase()}.`, "🖼️"));
+
+      ["#imageFormatSelect", "#imageQualitySelect", "#imageResizeSelect", "#imageMaxSizeInput", "#imageDestinationInput", "#keepTransparencyToggle", "#keepMetadataToggle", "#imageAvoidOverwriteToggle"].forEach((selector) => {
+        const element = $(selector);
+        if (!element) return;
+        element.addEventListener("input", updateImageSummary);
+        element.addEventListener("change", updateImageSummary);
+      });
+
+      $("#selectVideosBtn").addEventListener("click", chooseNativeVideos);
+      $("#videoInput").addEventListener("change", (event) => addVideos(event.target.files));
+
+      $("#clearVideosBtn").addEventListener("click", () => {
+        state.videos = [];
+        $("#videoInput").value = "";
+        renderVideos();
+        showToast("Lista limpa", "Todos os vídeos foram removidos.", "🧹");
+      });
+
+      $("#videoList").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-remove-video]");
+        if (!button) return;
+        const index = Number(button.dataset.removeVideo);
+        const removed = state.videos[index]?.name || "vídeo";
+        state.videos.splice(index, 1);
+        renderVideos();
+        showToast("Vídeo removido", `${removed} saiu da fila.`, "🗑️");
+      });
+
+      $("#videoDownloadsBtn").addEventListener("click", () => {
+        $("#videoDestinationInput").value = defaultFolders.videos;
+        updateVideoSummary();
+        localStorage.setItem("reizip-video-destination", $("#videoDestinationInput").value);
+        showToast("Destino alterado", "Os vídeos ficarão em Downloads/ReiZip Videos.", "📁");
+      });
+
+      $("#applyDiscordTargetBtn").addEventListener("click", () => {
+        $("#videoPresetSelect").value = "discord";
+        applyDiscordPreset("discord");
+      });
+
+      $("#videoPresetSelect").addEventListener("change", (event) => {
+        if (["discord", "discord-basic", "discord-nitro"].includes(event.target.value)) {
+          applyDiscordPreset(event.target.value);
+        } else {
+          updateVideoSummary();
+        }
+      });
+
+      $("#convertVideosBtn").addEventListener("click", convertVideosReal);
+      $("#videoPreviewBtn").addEventListener("click", () => showToast("Prévia", `Estimativa: ${formatBytes(videoEstimatedSize())}.`, "🎬"));
+
+      ["#videoFormatSelect", "#videoResolutionSelect", "#videoCrfSelect", "#videoAudioSelect", "#videoSpeedSelect", "#videoTargetSizeInput", "#videoDestinationInput", "#videoAvoidOverwriteToggle", "#videoFastStartToggle"].forEach((selector) => {
+        const element = $(selector);
+        if (!element) return;
+        element.addEventListener("input", updateVideoSummary);
+        element.addEventListener("change", updateVideoSummary);
+      });
+
+      $("#selectZipBtn").addEventListener("click", chooseExtractFile);
+      $("#zipInput").addEventListener("change", (event) => {
+        state.zipFile = event.target.files?.[0] || null;
+        renderZipFile();
+      });
+
+      $("#extractBtn").addEventListener("click", extractArchiveReal);
+      $("#extractDownloadsBtn").addEventListener("click", () => {
+        $("#extractDestinationInput").value = defaultFolders.extract;
+        showToast("Destino alterado", "Extração configurada para Downloads.", "📁");
+      });
+
+      $("#selectFeedbackImageBtn").addEventListener("click", () => $("#feedbackImageInput").click());
+      $("#feedbackImageInput").addEventListener("change", () => {
+        $("#feedbackImageName").textContent = $("#feedbackImageInput").files?.[0]?.name || "Nenhum arquivo escolhido";
+      });
+
+      $("#sendFeedbackBtn").addEventListener("click", sendFeedbackEmail);
+      $("#clearFeedbackBtn").addEventListener("click", clearFeedbackForm);
+      $("#copyPixBtn").addEventListener("click", copyPixKey);
+
+      $("#checkUpdateBtn").addEventListener("click", checkForUpdates);
+      $("#downloadUpdateBtn").addEventListener("click", downloadUpdate);
+
+      $("#motionToggle").addEventListener("change", (event) => {
+        document.body.classList.toggle("low-motion", !event.target.checked);
+        localStorage.setItem("reizip-motion", event.target.checked ? "on" : "off");
+      });
+
+
+      $("#lightModeToggle").addEventListener("change", (event) => {
+        document.body.classList.toggle("light-mode", event.target.checked);
+        localStorage.setItem("reizip-light-mode", event.target.checked ? "on" : "off");
+      });
+
+      $("#compactToggle").addEventListener("change", (event) => {
+        document.body.classList.toggle("compact-ui", event.target.checked);
+        localStorage.setItem("reizip-compact", event.target.checked ? "on" : "off");
+      });
+
+      $("#defaultPresetSelect").addEventListener("change", (event) => setPreset(event.target.value));
+
+      $("#defaultFormatSelect").addEventListener("change", (event) => {
+        $("#formatSelect").value = event.target.value;
+        localStorage.setItem("reizip-default-format", event.target.value);
+        setPreset(state.preset, true);
+        updateSummary();
+      });
+
+      $("#defaultDestinationInput").addEventListener("input", (event) => {
+        $("#destinationInput").value = event.target.value;
+        updateSummary();
+        localStorage.setItem("reizip-default-destination", event.target.value);
+      });
+
+      bindDropzone($("#dropzone"), addFiles);
+      bindDropzone($("#imageDropzone"), addImages);
+      bindDropzone($("#videoDropzone"), addVideos);
+
+      ["dragenter", "dragover", "dragleave", "drop"].forEach((name) => {
+        window.addEventListener(name, (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+        });
+      });
+    }
+
+    async function bootReiZip() {
+      await loadPlatformFolders();
+
+      $("#destinationInput").value = localStorage.getItem("reizip-default-destination") || defaultFolders.archive;
+      $("#defaultDestinationInput").value = $("#destinationInput").value;
+      $("#imageDestinationInput").value = localStorage.getItem("reizip-image-destination") || defaultFolders.images;
+      $("#videoDestinationInput").value = localStorage.getItem("reizip-video-destination") || defaultFolders.videos;
+      $("#extractDestinationInput").value = defaultFolders.extract;
+
+      $("#formatSelect").value = localStorage.getItem("reizip-default-format") || "zip";
+      $("#defaultFormatSelect").value = $("#formatSelect").value;
+
+      applyTheme(localStorage.getItem("reizip-theme") || "purple");
+
+
+      if (localStorage.getItem("reizip-light-mode") === "on") {
+        $("#lightModeToggle").checked = true;
+        document.body.classList.add("light-mode");
+      }
+
+      if (localStorage.getItem("reizip-motion") === "off") {
+        $("#motionToggle").checked = false;
+        document.body.classList.add("low-motion");
+      }
+
+      if (localStorage.getItem("reizip-compact") === "on") {
+        $("#compactToggle").checked = true;
+        document.body.classList.add("compact-ui");
+      }
+
+      bindEvents();
+      scheduleSplash();
+      setPreset(state.preset, true);
+      switchTab("compress");
+      renderFiles();
+      renderImages();
+      renderVideos();
+      renderZipFile();
+      updateImageSummary();
+      updateVideoSummary();
+    }
+
+    bootReiZip();
+  </script>
+</body>
+</html>

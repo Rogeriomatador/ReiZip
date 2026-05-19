@@ -1,0 +1,71 @@
+# Dependências Node
+node_modules/
+
+# Builds frontend
+dist/
+build/
+.vite/
+
+# Tauri / Rust
+src-tauri/target/
+src-tauri/target-*/
+target/
+
+# Android gerado pelo Tauri
+src-tauri/gen/android/.gradle/
+src-tauri/gen/android/app/build/
+src-tauri/gen/android/build/
+src-tauri/gen/android/.idea/
+src-tauri/gen/android/local.properties
+
+# Gradle
+.gradle/
+*.gradle.lockfile
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Variáveis secretas
+.env
+.env.*
+!.env.example
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# VS Code local
+.vscode/settings.json
+.vscode/tasks.json
+.vscode/launch.json
+
+# Arquivos temporários
+tmp/
+temp/
+.cache/
+*.tmp
+*.temp
+
+# Backups
+*.bak
+*.backup
+*.old
+
+# Instaladores/builds finais grandes
+*.msi
+*.exe
+*.dmg
+*.deb
+*.rpm
+*.AppImage
+*.apk
+*.aab
+
+# Rust lock
+# Mantenha Cargo.lock em apps finais.
+# Não ignore Cargo.lock.

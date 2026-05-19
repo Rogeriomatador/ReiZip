@@ -1,0 +1,25 @@
+body {
+  margin: 0;
+  background: #07070a;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.teste {
+  padding: 40px;
+}
+
+h1 {
+  color: #ef4444;
+  font-size: 48px;
+}
+
+button {
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 12px;
+  background: #ef4444;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}

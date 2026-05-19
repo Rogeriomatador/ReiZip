@@ -1,0 +1,39 @@
+{
+  "name": "reizip",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ReiZip - compactador, conversor de imagens e otimizador de vídeos",
+  "author": "Rogério Martins Tosta dos Anjos <reizip5@gmail.com>",
+  "license": "All rights reserved",
+  "type": "module",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "pc": "tauri dev",
+    "pc:build": "tauri build",
+    "android:dev": "tauri android dev",
+    "android:build": "tauri android build --debug",
+    "android:build-release": "tauri android build",
+    "check": "tauri info"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  },
+  "keywords": [
+    "reizip",
+    "compactador",
+    "zip",
+    "tauri",
+    "rust",
+    "imagens",
+    "videos",
+    "ffmpeg",
+    "pix",
+    "android",
+    "windows"
+  ]
+}

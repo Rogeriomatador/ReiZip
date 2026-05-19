@@ -1,0 +1,53 @@
+[package]
+name = "reizip"
+version = "0.1.0"
+description = "ReiZip - compactador, conversor de imagens e otimizador de vídeos"
+authors = ["Rogério Martins Tosta dos Anjos <reizip5@gmail.com>"]
+edition = "2021"
+license = "All rights reserved"
+repository = ""
+homepage = ""
+
+[lib]
+name = "reizip_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+walkdir = "2.5"
+zip = { version = "0.6.6", default-features = false, features = ["deflate"] }
+image = { version = "0.25", default-features = true }
+tar = "0.4"
+flate2 = "1"
+xz2 = "0.1"
+bzip2 = "0.5"
+dirs = "5"
+open = "5"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+tempfile = "3"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-sys = { version = "0.59", features = [
+  "Win32_Foundation",
+  "Win32_UI_Shell",
+  "Win32_System_Com"
+] }
+
+[profile.dev]
+incremental = true
+debug = 1
+opt-level = 0
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
